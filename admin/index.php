@@ -30,7 +30,7 @@ try {
     <link rel="stylesheet" href="../styles.css?v=13">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Admin | WeGoodCoffee</title>
-</head>
+</head> <!-- -->
 <body class="admin-page">
     <header class="site-header">
         <a class="brand" aria-label="WeGoodCoffee home"><img class="brand-logo" src="../img/logo.png" alt=""><span class="brand-name">WeGoodCoffee</span></a>
