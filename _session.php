@@ -135,7 +135,7 @@ function app_render_user_profile(): void
     ?>
     <div class="user-profile">
         <img src="<?= htmlspecialchars(app_base_path() . '/img/profile.png', ENT_QUOTES, 'UTF-8') ?>" alt="">
-        <span><?= htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8') ?></span>
+        <strong><?= htmlspecialchars((string) $username, ENT_QUOTES, 'UTF-8') ?></strong>
     </div>
     <?php
 }

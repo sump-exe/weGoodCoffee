@@ -7,7 +7,7 @@ app_require_role('manager');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=6">
+    <link rel="stylesheet" href="../styles.css?v=7">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Sales Reports | WeGoodCoffee</title>
 </head>
@@ -19,7 +19,7 @@ app_require_role('manager');
             <a href="menuItems.php">Menu Items</a>
         </nav>
         <div class="header-account d-flex align-items-center gap-3">
-            <span class="manager-signed-in">Signed in as manager</span>
+            <?php app_render_user_profile(); ?>
             <form action="../logout.php" method="post">
                 <button class="btn btn-sm btn-light" type="submit">Log out</button>
             </form>

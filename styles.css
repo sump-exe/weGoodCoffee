@@ -57,9 +57,14 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--color-ink);
+    color: #fff;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
+}
+
+.user-profile strong {
+    color: #fff;
+    font-weight: 700;
 }
 
 .user-profile img {
@@ -578,13 +583,6 @@ body {
 .header-account {
     margin-left: auto;
 }
-.admin-page .user-profile {
-    color: #fff;
-    font-size: 13px;
-}
-.admin-page .user-profile img {
-    display: none;
-}
 .admin-page .site-header .btn-light {
     padding: 4px 0;
     border: 0;
@@ -735,18 +733,6 @@ body {
 .manager-page .header-account {
     margin-left: auto;
 }
-.manager-page .user-profile {
-    color: #fff;
-    font-size: 13px;
-}
-.manager-page .user-profile img {
-    display: none;
-}
-.manager-signed-in {
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-}
 .manager-page .site-header .btn-light {
     padding: 4px 0;
     border: 0;
@@ -854,12 +840,6 @@ body {
 /* Point of sale interface */
 .pos-page-body .site-header {
     border-bottom: 1px solid #a4582f;
-}
-.pos-page-body .user-profile {
-    color: #fff;
-}
-.pos-page-body .user-profile img {
-    display: none;
 }
 .pos-page-body .site-header .btn-light {
     border: 0;
@@ -1006,12 +986,6 @@ body {
 /* Inventory staff interface */
 .inventory-page .site-header {
     border-bottom: 1px solid #a4582f;
-}
-.inventory-page .user-profile {
-    color: #fff;
-}
-.inventory-page .user-profile img {
-    display: none;
 }
 .inventory-page .site-header .btn-light {
     border: 0;
@@ -1270,9 +1244,6 @@ body {
     }
     .manager-page .header-account {
         gap: 10px !important;
-    }
-    .manager-signed-in {
-        display: none;
     }
     .manager-stage {
         padding: 38px 16px 40px;
