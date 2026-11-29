@@ -108,14 +108,18 @@ $statusMessage = $status === 'updated'
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=4">
+    <link rel="stylesheet" href="../styles.css?v=5">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Manager | Menu Items</title>
 </head>
-<body>
+<body class="manager-page">
     <header class="site-header">
         <a class="brand" href="index.php" aria-label="WeGoodCoffee manager home"><img class="brand-logo" src="../img/logo.png" alt=""><span class="brand-name">WeGoodCoffee</span></a>
-        <div class="d-flex align-items-center gap-3 ms-auto">
+        <nav class="header-nav" aria-label="Manager navigation">
+            <a href="index.php">Sales Reports</a>
+            <a class="active" href="menuItems.php" aria-current="page">Menu Items</a>
+        </nav>
+        <div class="header-account d-flex align-items-center gap-3">
             <?php app_render_user_profile(); ?>
             <form action="../logout.php" method="post">
                 <button class="btn btn-sm btn-light" type="submit">Log out</button>
@@ -130,7 +134,6 @@ $statusMessage = $status === 'updated'
                     <h1>Menu Items</h1>
                     <p class="text-muted mb-0">Manage drinks and food on the menu.</p>
                 </div>
-                <a class="btn btn-outline-secondary" href="index.php">Back to Manager</a>
             </div>
 
             <?php if ($statusMessage !== ''): ?>

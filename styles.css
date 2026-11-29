@@ -735,6 +735,13 @@ body {
 .manager-page .header-account {
     margin-left: auto;
 }
+.manager-page .user-profile {
+    color: #fff;
+    font-size: 13px;
+}
+.manager-page .user-profile img {
+    display: none;
+}
 .manager-signed-in {
     color: #fff;
     font-size: 13px;
@@ -778,7 +785,7 @@ body {
 }
 .manager-cards {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
 }
 .manager-card {

@@ -7,13 +7,17 @@ app_require_role('manager');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=5">
+    <link rel="stylesheet" href="../styles.css?v=6">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <title>Manager | WeGoodCoffee</title>
+    <title>Sales Reports | WeGoodCoffee</title>
 </head>
 <body class="manager-page">
     <header class="site-header">
-        <a class="brand" href="index.php" aria-label="WeGoodCoffee manager home"><img class="brand-logo" src="../img/logo.png" alt=""></a>
+        <a class="brand" href="index.php" aria-label="WeGoodCoffee manager home"><img class="brand-logo" src="../img/logo.png" alt=""><span class="brand-name">WeGoodCoffee</span></a>
+        <nav class="header-nav" aria-label="Manager navigation">
+            <a class="active" href="index.php" aria-current="page">Sales Reports</a>
+            <a href="menuItems.php">Menu Items</a>
+        </nav>
         <div class="header-account d-flex align-items-center gap-3">
             <span class="manager-signed-in">Signed in as manager</span>
             <form action="../logout.php" method="post">
@@ -23,19 +27,13 @@ app_require_role('manager');
     </header>
     <main class="manager-stage">
         <div class="manager-content">
-            <section aria-labelledby="manager-title">
-                <h1 id="manager-title">Manager</h1>
-                <p class="manager-subtitle">Manage the cafe menu.</p>
+            <section aria-labelledby="reports-title">
+                <h1 id="reports-title">Sales Reports</h1>
+                <p class="manager-subtitle">View daily sales and best-selling items.</p>
                 <div class="manager-cards">
-                    <article class="manager-card manager-card-menu">
-                        <h2>Menu Items</h2>
-                        <p>Add, edit and remove the drinks and food that appear on the POS.</p>
-                        <a class="manager-card-button" href="menuItems.php">Open menu items</a>
-                    </article>
                     <article class="manager-card manager-card-reports">
-                        <h2>Sales Reports</h2>
+                        <h2>Coming soon</h2>
                         <p>Suggested next feature: daily sales and best-selling items.</p>
-                        <span class="manager-coming-soon">Coming soon</span>
                     </article>
                 </div>
             </section>
