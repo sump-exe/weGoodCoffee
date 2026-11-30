@@ -7,22 +7,27 @@ app_require_role('manager');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=7">
+    <link rel="stylesheet" href="../styles.css?v=8">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Sales Reports | WeGoodCoffee</title>
 </head>
 <body class="manager-page">
-    <header class="site-header">
+    <header class="site-header navbar navbar-expand-md navbar-dark">
         <a class="brand" href="index.php" aria-label="WeGoodCoffee manager home"><img class="brand-logo" src="../img/logo.png" alt=""><span class="brand-name">WeGoodCoffee</span></a>
-        <nav class="header-nav" aria-label="Manager navigation">
-            <a class="active" href="index.php" aria-current="page">Sales Reports</a>
-            <a href="menuItems.php">Menu Items</a>
-        </nav>
-        <div class="header-account d-flex align-items-center gap-3">
-            <?php app_render_user_profile(); ?>
-            <form action="../logout.php" method="post">
-                <button class="btn btn-sm btn-light" type="submit">Log out</button>
-            </form>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#managerNavigation" aria-controls="managerNavigation" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="managerNavigation">
+            <nav class="header-nav navbar-nav" aria-label="Manager navigation">
+                <a class="nav-link active" href="index.php" aria-current="page">Sales Reports</a>
+                <a class="nav-link" href="menuItems.php">Menu Items</a>
+            </nav>
+            <div class="header-account d-flex align-items-center gap-3">
+                <?php app_render_user_profile(); ?>
+                <form action="../logout.php" method="post">
+                    <button class="btn btn-sm btn-light" type="submit">Log out</button>
+                </form>
+            </div>
         </div>
     </header>
     <main class="manager-stage">
@@ -39,6 +44,7 @@ app_require_role('manager');
             </section>
         </div>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script
         src="<?= htmlspecialchars(app_base_path() . '/session.js', ENT_QUOTES, 'UTF-8') ?>"
         data-logout-url="<?= htmlspecialchars(app_base_path() . '/logout.php', ENT_QUOTES, 'UTF-8') ?>"

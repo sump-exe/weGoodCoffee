@@ -554,7 +554,7 @@ body {
     height: 100%;
     margin-left: 8px;
 }
-.header-nav a {
+.site-header .header-nav .nav-link {
     position: relative;
     height: 100%;
     display: inline-flex;
@@ -565,10 +565,10 @@ body {
     font-weight: 600;
     text-decoration: none;
 }
-.header-nav a.active {
+.site-header .header-nav .nav-link.active {
     color: #fff;
 }
-.header-nav a.active::after {
+.site-header .header-nav .nav-link.active::after {
     content: "";
     position: absolute;
     left: 0;
@@ -577,8 +577,14 @@ body {
     height: 3px;
     background: #c06b38;
 }
-.header-nav a:hover {
+.site-header .header-nav .nav-link:hover {
     color: #fff;
+}
+.site-header .navbar-toggler {
+    border-color: rgb(255 255 255 / 35%);
+}
+.site-header .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.15rem rgb(255 255 255 / 25%);
 }
 .header-account {
     margin-left: auto;
@@ -1232,6 +1238,44 @@ body {
     .inventory-tools input {
         flex: 1;
         width: auto;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .admin-page .site-header,
+    .manager-page .site-header {
+        height: auto;
+        min-height: 49px;
+        padding: 8px 16px;
+    }
+    .manager-page .site-header {
+        min-height: 62px;
+    }
+    .site-header .navbar-collapse {
+        flex-basis: 100%;
+    }
+    .site-header .header-nav {
+        align-items: stretch;
+        gap: 0;
+        height: auto;
+        margin: 8px 0 0;
+    }
+    .site-header .header-nav .nav-link {
+        min-height: 42px;
+        height: auto;
+        padding: 8px 2px;
+    }
+    .site-header .header-nav .nav-link.active::after {
+        right: auto;
+        bottom: 4px;
+        width: 28px;
+        height: 2px;
+    }
+    .site-header .header-account {
+        justify-content: space-between;
+        margin: 8px 0 0;
+        padding: 10px 0 2px;
+        border-top: 1px solid rgb(255 255 255 / 18%);
     }
 }
 
