@@ -75,6 +75,8 @@ $menuState = pos_load_menu($conn);
         var cartItems = document.getElementById('cartItems');
         var cartTotal = document.getElementById('cartTotal');
         var cartInput = document.getElementById('cartInput');
+        var deliveryCheckbox = document.getElementById('deliveryCheckbox');
+        var deliveryInput = document.getElementById('deliveryInput');
         var checkoutButton = document.getElementById('checkoutButton');
         var clearCartButton = document.getElementById('clearCartButton');
 
@@ -173,13 +175,17 @@ $menuState = pos_load_menu($conn);
                 cartItems.append(emptyMessage);
             }
 
-            cartTotal.textContent = formatPrice(total);
+            var deliveryFee = cart.size > 0 && deliveryCheckbox.checked ? 10 : 0;
+            cartTotal.textContent = formatPrice(total + deliveryFee);
+            deliveryInput.value = deliveryFee > 0 ? '1' : '0';
             checkoutButton.disabled = cart.size === 0;
             clearCartButton.disabled = cart.size === 0;
             cartInput.value = JSON.stringify(Array.from(cart, function (entry) {
                 return { id: entry[0], quantity: entry[1] };
             }));
         }
+
+        deliveryCheckbox.addEventListener('change', renderCart);
 
         document.querySelectorAll('.pos-item').forEach(function (button) {
             button.addEventListener('click', function () {

@@ -8,10 +8,12 @@ function pos_process_order(mysqli $conn): array
 {
     $error = '';
     $submittedCart = [];
+    $deliveryFee = 10;
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $cartInput = $_POST['cart'] ?? '';
         $decodedCart = is_string($cartInput) ? json_decode($cartInput, true) : null;
+        $delivery = ($_POST['delivery'] ?? '0') === '1' ? 1 : 0;
 
         if (!is_array($decodedCart) || $decodedCart === []) {
             $error = 'Add at least one menu item to the order.';
@@ -50,13 +52,9 @@ function pos_process_order(mysqli $conn): array
                     $conn->begin_transaction();
                     $transactionStarted = true;
 
-                    $orderStatement = $conn->prepare('INSERT INTO orders () VALUES ()');
-                    $orderStatement->execute();
-                    $orderId = $conn->insert_id;
-                    $orderStatement->close();
-
                     $menuStatement = $conn->prepare('SELECT price FROM menu_items WHERE id = ?');
-                    $itemStatement = $conn->prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
+                    $pricedCart = [];
+                    $subtotal = 0;
 
                     foreach ($validatedCart as $itemId => $quantity) {
                         $menuStatement->bind_param('i', $itemId);
@@ -71,17 +69,39 @@ function pos_process_order(mysqli $conn): array
                         }
 
                         $unitPrice = (int) $menuItem['price'];
-                        $itemStatement->bind_param('iiii', $orderId, $itemId, $quantity, $unitPrice);
-                        $itemStatement->execute();
+                        $pricedCart[] = [
+                            'id' => $itemId,
+                            'quantity' => $quantity,
+                            'unit_price' => $unitPrice,
+                        ];
+                        $subtotal += $unitPrice * $quantity;
                     }
-
                     $menuStatement->close();
-                    $itemStatement->close();
 
                     if ($error !== '') {
                         $conn->rollback();
                         $transactionStarted = false;
                     } else {
+                        $totalPrice = $subtotal + ($delivery === 1 ? $deliveryFee : 0);
+                        $orderStatement = $conn->prepare('INSERT INTO orders (delivery, total_price) VALUES (?, ?)');
+                        $orderStatement->bind_param('ii', $delivery, $totalPrice);
+                        $orderStatement->execute();
+                        $orderId = $conn->insert_id;
+                        $orderStatement->close();
+
+                        $itemStatement = $conn->prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
+                        foreach ($pricedCart as $cartItem) {
+                            $itemStatement->bind_param(
+                                'iiii',
+                                $orderId,
+                                $cartItem['id'],
+                                $cartItem['quantity'],
+                                $cartItem['unit_price']
+                            );
+                            $itemStatement->execute();
+                        }
+                        $itemStatement->close();
+
                         $conn->commit();
                         header('Location: index.php?order=' . (int) $orderId);
                         exit;
@@ -124,12 +144,17 @@ function pos_render_current_order(): void
         <div class="pos-cart-list" id="cartItems" aria-live="polite">
             <p class="text-muted mb-0" id="emptyCart">No items added yet.</p>
         </div>
+        <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" id="deliveryCheckbox">
+            <label class="form-check-label" for="deliveryCheckbox">Delivery (+₱10)</label>
+        </div>
         <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
             <strong>Total</strong>
             <strong id="cartTotal">₱0</strong>
         </div>
         <form method="post" id="checkoutForm" class="mt-3">
             <input type="hidden" name="cart" id="cartInput" value="">
+            <input type="hidden" name="delivery" id="deliveryInput" value="0">
             <button class="btn admin-add-button w-100" type="submit" id="checkoutButton" disabled>Place Order</button>
         </form>
         <button class="btn btn-outline-secondary w-100 mt-2" type="button" id="clearCartButton" disabled>Clear Order</button>
