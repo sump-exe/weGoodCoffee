@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 27, 2026 at 09:05 AM
+-- Generation Time: Nov 30, 2026 at 07:43 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -61,6 +61,60 @@ CREATE TABLE `inv_items` (
   `inventory_id` int(11) NOT NULL,
   `menu_item_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `inv_items`
+--
+
+INSERT INTO `inv_items` (`inventory_id`, `menu_item_id`) VALUES
+(1, 6),
+(2, 14),
+(3, 2),
+(3, 18),
+(4, 15),
+(5, 14),
+(6, 13),
+(7, 2),
+(7, 10),
+(7, 18),
+(7, 24),
+(8, 1),
+(8, 4),
+(8, 7),
+(8, 8),
+(9, 1),
+(9, 7),
+(10, 1),
+(10, 3),
+(10, 4),
+(10, 5),
+(10, 6),
+(10, 7),
+(10, 8),
+(10, 9),
+(10, 10),
+(10, 13),
+(10, 20),
+(10, 21),
+(10, 23),
+(10, 24),
+(10, 25),
+(10, 26),
+(10, 27),
+(11, 1),
+(11, 3),
+(11, 4),
+(11, 5),
+(11, 6),
+(11, 7),
+(11, 13),
+(11, 14),
+(11, 15),
+(11, 23),
+(11, 24),
+(11, 25),
+(11, 26),
+(11, 27);
 
 -- --------------------------------------------------------
 
@@ -178,7 +232,8 @@ INSERT INTO `menu_items` (`id`, `name`, `price`, `category`, `sub_category`) VAL
 
 CREATE TABLE `orders` (
   `id` int(11) NOT NULL,
-  `order_date` datetime NOT NULL DEFAULT current_timestamp()
+  `order_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `total_price` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -276,7 +331,28 @@ INSERT INTO `sessions` (`id`, `username`, `role`, `time_in`, `time_out`) VALUES
 (62, 'admin', 'admin', '2026-11-26 23:28:08', '2026-11-26 23:28:17'),
 (63, 'manager', 'manager', '2026-11-26 23:28:27', '2026-11-26 23:28:33'),
 (64, 'manager', 'manager', '2026-11-26 23:46:21', '2026-11-26 23:46:30'),
-(65, 'inventory', 'inventory_staff', '2026-11-27 16:04:54', NULL);
+(65, 'inventory', 'inventory_staff', '2026-11-27 16:04:54', '2026-11-27 16:07:49'),
+(66, 'admin', 'admin', '2026-11-27 16:07:56', '2026-11-27 16:07:59'),
+(67, 'cashier', 'cashier', '2026-11-27 16:08:03', '2026-11-27 16:08:05'),
+(68, 'manager', 'manager', '2026-11-27 16:08:10', '2026-11-27 16:08:18'),
+(69, 'admin', 'admin', '2026-11-27 16:13:10', '2026-11-27 16:13:11'),
+(70, 'inventory', 'inventory_staff', '2026-11-27 16:13:58', '2026-11-27 16:14:32'),
+(71, 'inventory', 'inventory_staff', '2026-11-27 16:18:03', '2026-11-27 16:18:25'),
+(72, 'inventory', 'inventory_staff', '2026-11-27 16:23:11', '2026-11-27 16:24:13'),
+(73, 'inventory', 'inventory_staff', '2026-11-27 16:24:31', '2026-11-27 16:24:36'),
+(74, 'manager', 'manager', '2026-11-27 17:29:54', '2026-11-27 17:30:08'),
+(75, 'manager', 'manager', '2026-11-29 12:56:23', '2026-11-29 13:03:24'),
+(76, 'manager', 'manager', '2026-11-29 13:52:25', '2026-11-29 13:52:32'),
+(77, 'manager', 'manager', '2026-11-29 13:52:42', '2026-11-29 13:54:18'),
+(78, 'cashier', 'cashier', '2026-11-29 14:03:26', '2026-11-29 14:03:31'),
+(79, 'admin', 'admin', '2026-11-29 14:03:36', '2026-11-29 14:03:43'),
+(80, 'inventory', 'inventory_staff', '2026-11-29 14:03:51', '2026-11-29 14:03:54'),
+(81, 'manager', 'manager', '2026-11-29 14:04:12', '2026-11-29 14:04:24'),
+(82, 'admin', 'admin', '2026-11-30 10:47:03', '2026-11-30 10:47:08'),
+(83, 'manager', 'manager', '2026-11-30 10:47:13', '2026-11-30 10:48:10'),
+(84, 'admin', 'admin', '2026-11-30 10:52:44', NULL),
+(85, 'admin', 'admin', '2026-11-30 13:34:05', '2026-11-30 13:34:30'),
+(86, 'admin', 'admin', '2026-11-30 13:34:43', '2026-11-30 13:35:00');
 
 -- --------------------------------------------------------
 
@@ -377,7 +453,7 @@ ALTER TABLE `orders`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=87;
 
 --
 -- AUTO_INCREMENT for table `users`
