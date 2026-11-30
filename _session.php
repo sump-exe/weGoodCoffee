@@ -103,7 +103,7 @@ function app_role_home(string $role): ?string
     $destinationByRole = [
         'admin' => '/admin/index.php',
         'cashier' => '/pos/index.php',
-        'manager' => '/manager/index.php',
+        'manager' => '/manager/summary.php',
         'inventory_staff' => '/invStaff/index.php',
     ];
 

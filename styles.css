@@ -842,6 +842,139 @@ body {
     font-size: 13px;
     font-weight: 800;
 }
+.manager-summary-panel,
+.manager-summary-ranking {
+    border-radius: 16px;
+    background: #fff;
+    color: #35211d;
+    box-shadow: 0 12px 30px rgb(20 11 8 / 16%);
+}
+.manager-summary-panel {
+    padding: 26px 28px;
+}
+.manager-summary-panel h2,
+.manager-summary-section h2 {
+    margin: 0 0 16px;
+    color: #35211d;
+    font-family: "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+}
+.manager-summary-table {
+    --bs-table-bg: transparent;
+    color: #51443d;
+}
+.manager-summary-table thead th {
+    padding: 12px 14px;
+    background: #3a1f1a;
+    color: #fff;
+    font-size: 14px;
+}
+.manager-summary-table tbody th,
+.manager-summary-table tbody td {
+    padding: 14px;
+    border-color: #eee7e2;
+}
+.manager-summary-table tbody th {
+    color: #35211d;
+    font-weight: 700;
+}
+.manager-summary-table tbody td {
+    font-variant-numeric: tabular-nums;
+}
+.manager-summary-section {
+    margin-bottom: 24px;
+}
+.manager-summary-section-heading {
+    margin-bottom: 16px;
+}
+.manager-summary-section-heading h2 {
+    margin-bottom: 4px;
+    color: #fff;
+}
+.manager-summary-section-heading p,
+.manager-summary-help {
+    margin: 0;
+    color: #d2b789;
+    font-size: 14px;
+}
+.manager-summary-rankings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.manager-summary-ranking {
+    min-width: 0;
+    padding: 20px;
+}
+.manager-summary-ranking h3 {
+    margin: 0 0 12px;
+    color: #35211d;
+    font-family: "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+}
+.manager-summary-ranking ol,
+.manager-summary-subcategory-list {
+    margin: 0;
+    padding-left: 22px;
+}
+.manager-summary-ranking li,
+.manager-summary-subcategory-list li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee7e2;
+    color: #51443d;
+}
+.manager-summary-ranking li:last-child,
+.manager-summary-subcategory-list li:last-child {
+    border-bottom: 0;
+}
+.manager-summary-ranking li::marker,
+.manager-summary-subcategory-list li::marker {
+    color: #c06b38;
+    font-weight: 800;
+}
+.manager-summary-ranking li span,
+.manager-summary-subcategory-list li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.manager-summary-ranking li strong,
+.manager-summary-subcategory-list li strong {
+    flex: 0 0 auto;
+    color: #9d5029;
+    font-size: 13px;
+}
+.manager-summary-empty {
+    margin: 0;
+    color: #9b8174;
+    font-size: 14px;
+}
+.manager-summary-subcategory h2 {
+    margin-bottom: 6px;
+}
+.manager-summary-subcategory .manager-summary-help {
+    margin-bottom: 18px;
+    color: #9b8174;
+}
+.manager-summary-select {
+    max-width: 440px;
+}
+.manager-summary-status {
+    margin: 16px 0 0;
+    color: #9b8174;
+    font-size: 14px;
+}
+.manager-summary-status[aria-busy="true"] {
+    color: #755f54;
+}
+.manager-summary-subcategory-list {
+    margin-top: 8px;
+}
 
 /* Point of sale interface */
 .pos-page-body .site-header {
@@ -1208,6 +1341,9 @@ body {
     .manager-subtitle {
         margin-bottom: 32px;
     }
+    .manager-summary-rankings {
+        grid-template-columns: 1fr;
+    }
     .login-stage {
         grid-template-columns: 1fr;
         gap: 34px;
@@ -1241,7 +1377,7 @@ body {
     }
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
     .admin-page .site-header,
     .manager-page .site-header {
         height: auto;
@@ -1297,6 +1433,9 @@ body {
     }
     .manager-card {
         padding: 24px 20px;
+    }
+    .manager-summary-panel {
+        padding: 20px 16px;
     }
 
     .user-profile {
