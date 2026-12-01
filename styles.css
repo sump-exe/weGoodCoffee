@@ -1122,6 +1122,7 @@ body {
 }
 .pos-page .pos-cart-list {
     max-height: 140px;
+    overflow-y: auto;
 }
 .pos-page .pos-cart-item {
     padding: 8px 0;
@@ -1133,6 +1134,9 @@ body {
     border-bottom: 0;
 }
 .pos-page .pos-cart-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     grid-column: 1 / -1;
 }
 .pos-page .pos-cart .border-top {
