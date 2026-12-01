@@ -39,7 +39,7 @@ $menuState = pos_load_menu($conn);
             </div>
 
             <?php if ($orderState['orderId'] !== false && $orderState['orderId'] !== null): ?>
-                <div class="alert alert-success" role="status">Order #<?= (int) $orderState['orderId'] ?> saved successfully.</div>
+                <div class="alert alert-success" role="status" data-auto-dismiss>Order #<?= (int) $orderState['orderId'] ?> saved successfully.</div>
             <?php endif; ?>
             <?php foreach ([$orderState['error'], $menuState['error']] as $error): ?>
                 <?php if ($error !== ''): ?>
@@ -55,6 +55,12 @@ $menuState = pos_load_menu($conn);
     </main>
 
     <script>
+        document.querySelectorAll('[data-auto-dismiss]').forEach(function (alert) {
+            window.setTimeout(function () {
+                alert.remove();
+            }, 3000);
+        });
+
         var menuItems = {};
         document.querySelectorAll('.pos-item').forEach(function (button) {
             menuItems[button.dataset.itemId] = {

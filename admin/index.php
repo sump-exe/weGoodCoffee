@@ -65,7 +65,7 @@ try {
                 </div>
 
                 <?php if ($notice !== ''): ?>
-                    <div class="alert alert-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></div>
+                    <div class="alert alert-success" role="status"<?php if ($status === 'deleted' || $status === 'added'): ?> data-auto-dismiss<?php endif; ?>><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></div>
                 <?php endif; ?>
                 <?php if ($loadError !== ''): ?>
                     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($loadError, ENT_QUOTES, 'UTF-8') ?></div>
@@ -113,6 +113,10 @@ try {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const modalContainer = document.getElementById('user-modal-container');
+
+        document.querySelectorAll('[data-auto-dismiss]').forEach(alert => {
+            window.setTimeout(() => alert.remove(), 3000);
+        });
 
         async function loadUserModal(url, options = {}) {
             const response = await fetch(url, {
