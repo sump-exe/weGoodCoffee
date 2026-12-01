@@ -1514,3 +1514,71 @@ body {
         transition-duration: 0.01ms !important;
     }
 }
+
+.site-header form[action$="logout.php"] .btn-light {
+    padding: 6px 12px;
+    border: 1px solid #d5c6b8;
+    border-radius: 6px;
+    background: #fff;
+    color: #35211d;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.site-header form[action$="logout.php"] .btn-light:hover,
+.site-header form[action$="logout.php"] .btn-light:focus-visible {
+    border-color: #ffe136;
+    background: #ffe136;
+    color: #35211d;
+}
+.logout-confirm-dialog {
+    width: min(360px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    color: #35211d;
+    box-shadow: 0 18px 48px rgb(0 0 0 / 28%);
+}
+.logout-confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 55%);
+}
+.logout-confirm-dialog form {
+    padding: 24px;
+}
+.logout-confirm-dialog h2 {
+    margin: 0 0 22px;
+    font-family: "Roboto Condensed", "Segoe UI", Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+}
+.logout-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.logout-confirm-actions button {
+    min-width: 88px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.logout-confirm-cancel {
+    border-color: #d5c6b8 !important;
+    background: #fff;
+    color: #35211d;
+}
+.logout-confirm-okay {
+    background: #b95f30;
+    color: #fff;
+}
+.logout-confirm-okay:hover {
+    background: #9d4d25;
+}
+.logout-confirm-actions button:focus-visible {
+    outline: 3px solid #ffe136;
+    outline-offset: 2px;
+}
