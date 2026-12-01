@@ -546,6 +546,11 @@ body {
 .admin-page .site-header {
     position: relative;
 }
+.admin-page .site-header.navbar,
+.manager-page .site-header.navbar {
+    padding-right: 32px;
+    padding-left: 32px;
+}
 .header-nav {
     display: flex;
     align-items: center;
@@ -1464,8 +1469,8 @@ body {
 }
 
 @media (max-width: 991.98px) {
-    .admin-page .site-header,
-    .manager-page .site-header {
+    .admin-page .site-header.navbar,
+    .manager-page .site-header.navbar {
         height: auto;
         min-height: 49px;
         padding: 8px 16px;
