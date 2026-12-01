@@ -852,6 +852,46 @@ body {
 .manager-summary-panel {
     padding: 26px 28px;
 }
+.manager-report-filters {
+    color: #35211d;
+}
+.manager-report-button {
+    background: #a9572d;
+    color: #fff;
+    font-weight: 700;
+}
+.manager-report-button:hover,
+.manager-report-button:focus {
+    background: #8d4525;
+    color: #fff;
+}
+.manager-report-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.manager-report-metric {
+    min-width: 0;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: #fff;
+    color: #35211d;
+    box-shadow: 0 12px 30px rgb(20 11 8 / 16%);
+}
+.manager-report-metric h3 {
+    margin: 0 0 10px;
+    color: #755f54;
+    font-size: 15px;
+    font-weight: 700;
+}
+.manager-report-metric p {
+    margin: 0;
+    color: #9d5029;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
 .manager-summary-panel h2,
 .manager-summary-section h2 {
     margin: 0 0 16px;
@@ -1342,6 +1382,9 @@ body {
         margin-bottom: 32px;
     }
     .manager-summary-rankings {
+        grid-template-columns: 1fr;
+    }
+    .manager-report-metrics {
         grid-template-columns: 1fr;
     }
     .login-stage {

@@ -126,7 +126,10 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
                         </div>
                         <fieldset>
                             <legend class="form-label">Associated menu items</legend>
-                            <div class="inventory-menu-options">
+                            <label class="visually-hidden" for="menuItemSearch">Search menu items</label>
+                            <input class="form-control mb-2" id="menuItemSearch" type="search" placeholder="Search menu items" autocomplete="off" aria-controls="menuItemOptions">
+                            <p class="small text-muted mb-2" id="menuItemSearchEmpty" role="status" hidden>No menu items match your search.</p>
+                            <div class="inventory-menu-options" id="menuItemOptions">
                                 <?php foreach ($allMenuItems as $menuItem): ?>
                                     <?php $menuItemId = (int) $menuItem['id']; ?>
                                     <label class="inventory-menu-option" for="stockMenuItem<?= $menuItemId ?>">
@@ -145,4 +148,24 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
             </div>
         </div>
     </div>
+    <script>
+        const menuItemSearch = document.getElementById('menuItemSearch');
+        const menuItemOptions = document.getElementById('menuItemOptions');
+        const menuItemSearchEmpty = document.getElementById('menuItemSearchEmpty');
+
+        menuItemSearch.addEventListener('input', function () {
+            const query = this.value.trim().toLocaleLowerCase();
+            let visibleOptions = 0;
+
+            menuItemOptions.querySelectorAll('.inventory-menu-option').forEach(function (option) {
+                const matches = option.textContent.toLocaleLowerCase().includes(query);
+                option.hidden = !matches;
+                if (matches) {
+                    visibleOptions++;
+                }
+            });
+
+            menuItemSearchEmpty.hidden = query === '' || visibleOptions > 0;
+        });
+    </script>
 <?php endif; ?>
