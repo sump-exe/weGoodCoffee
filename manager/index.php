@@ -153,7 +153,7 @@ try {
                 <p class="manager-subtitle">Review sales performance and best-selling items by month or year.</p>
 
                 <section class="manager-summary-panel manager-report-filters mb-4" aria-label="Report period">
-                    <form class="row g-3 align-items-end" method="get" action="index.php">
+                    <form class="row g-3 align-items-end" id="reportFilters" method="get" action="index.php">
                         <div class="col-12 col-md-4">
                             <label class="form-label fw-semibold" for="reportPeriod">Report period</label>
                             <select class="form-select" id="reportPeriod" name="period">
@@ -177,9 +177,6 @@ try {
                                     <option value="<?= $year ?>" <?= $selectedYear === $year ? 'selected' : '' ?>><?= $year ?></option>
                                 <?php endforeach; ?>
                             </select>
-                        </div>
-                        <div class="col-12">
-                            <button class="btn manager-report-button" type="submit">View report</button>
                         </div>
                     </form>
                 </section>
@@ -242,8 +239,18 @@ try {
     <script>
         const reportPeriod = document.getElementById('reportPeriod');
         const reportMonth = document.getElementById('reportMonth');
+        const reportYear = document.getElementById('reportYear');
+        const reportFilters = document.getElementById('reportFilters');
+
         reportPeriod.addEventListener('change', function () {
             reportMonth.disabled = this.value === 'year';
+            reportFilters.requestSubmit();
+        });
+        reportMonth.addEventListener('change', function () {
+            reportFilters.requestSubmit();
+        });
+        reportYear.addEventListener('change', function () {
+            reportFilters.requestSubmit();
         });
     </script>
     <script src="<?= htmlspecialchars(app_base_path() . '/logout-confirm.js', ENT_QUOTES, 'UTF-8') ?>" defer></script>
