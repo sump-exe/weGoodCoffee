@@ -723,6 +723,35 @@ body {
     background: #fff;
     color: #9a4428;
 }
+.manager-page .admin-edit-button,
+.manager-page .admin-delete-button {
+    min-width: 58px;
+    min-height: 38px;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.manager-page .admin-edit-button {
+    border: 1px solid #b1a49d;
+    background: #fff;
+    color: #493a35;
+}
+.manager-page .admin-edit-button:hover {
+    border-color: #7f716b;
+    background: #fff;
+    color: #493a35;
+}
+.manager-page .admin-delete-button {
+    border: 1px solid #cbb0a4;
+    background: #fff;
+    color: #b45a3a;
+}
+.manager-page .admin-delete-button:hover {
+    border-color: #b45a3a;
+    background: #fff;
+    color: #9a4428;
+}
 
 /* Manager interface */
 .manager-page .site-header {
