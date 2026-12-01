@@ -1334,9 +1334,19 @@ body {
 .inventory-page .admin-content .text-muted {
     color: #9a8a80 !important;
 }
+.inventory-page .inventory-menu-item-category {
+    display: block;
+    margin-top: 2px;
+    color: #9a8a80;
+    font-size: 11px;
+}
 .inventory-modal {
     border: 0;
     border-radius: 16px;
+}
+#editStockModal .modal-dialog {
+    max-height: calc(100vh - var(--bs-modal-margin) - var(--bs-modal-margin));
+    max-height: calc(100dvh - var(--bs-modal-margin) - var(--bs-modal-margin));
 }
 .inventory-menu-options {
     max-height: 340px;

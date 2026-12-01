@@ -5,6 +5,7 @@ app_require_role('inventory_staff');
 $inventoryEditError = '';
 $inventoryEditId = null;
 $inventoryEditName = '';
+$inventoryEditQuantity = '';
 $submittedMenuItemIds = [];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'edit_inventory') {
@@ -13,6 +14,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     $inventoryEditId = filter_var($_POST['inventory_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $inventoryEditNameInput = $_POST['name'] ?? null;
     $inventoryEditName = is_string($inventoryEditNameInput) ? trim($inventoryEditNameInput) : '';
+    $inventoryEditQuantityInput = $_POST['quantity'] ?? null;
+    $inventoryEditQuantity = is_scalar($inventoryEditQuantityInput) ? (string) $inventoryEditQuantityInput : '';
+    $quantity = filter_var($inventoryEditQuantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
     $menuItemIdsInput = $_POST['menu_item_ids'] ?? [];
 
     if ($inventoryEditId === false || $inventoryEditId === null) {
@@ -20,6 +24,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
         $inventoryEditError = 'Select a valid stock item to edit.';
     } elseif ($inventoryEditName === '' || strlen($inventoryEditName) > 100) {
         $inventoryEditError = 'Enter a stock name of up to 100 characters.';
+    } elseif ($quantity === false || $quantity === null) {
+        $inventoryEditError = 'Enter a valid quantity.';
     }
 
     if (!is_array($menuItemIdsInput)) {
@@ -68,8 +74,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 $conn->begin_transaction();
                 $transactionStarted = true;
 
-                $updateStatement = $conn->prepare('UPDATE inventory SET name = ? WHERE id = ?');
-                $updateStatement->bind_param('si', $inventoryEditName, $inventoryEditId);
+                $updateStatement = $conn->prepare('UPDATE inventory SET name = ?, quantity = ? WHERE id = ?');
+                $updateStatement->bind_param('sii', $inventoryEditName, $quantity, $inventoryEditId);
                 $updateStatement->execute();
                 $updateStatement->close();
 
@@ -104,7 +110,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=15">
+    <link rel="stylesheet" href="../styles.css?v=17">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Inventory Staff | WeGoodCoffee</title>
 </head>

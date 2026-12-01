@@ -11,7 +11,7 @@ $menuError = '';
 
 if ($menuInventoryId !== false && $menuInventoryId !== null) {
     try {
-        $inventoryStatement = $conn->prepare('SELECT name FROM inventory WHERE id = ?');
+        $inventoryStatement = $conn->prepare('SELECT name, quantity FROM inventory WHERE id = ?');
         $inventoryStatement->bind_param('i', $menuInventoryId);
         $inventoryStatement->execute();
         $inventoryResult = $inventoryStatement->get_result();
@@ -31,7 +31,7 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
             $allMenuItemResult->free();
 
             $menuStatement = $conn->prepare(
-                'SELECT menu_items.id, menu_items.name
+                'SELECT menu_items.id, menu_items.name, menu_items.category, menu_items.sub_category
                 FROM inv_items
                 INNER JOIN menu_items ON menu_items.id = inv_items.menu_item_id
                 WHERE inv_items.inventory_id = ?
@@ -84,7 +84,10 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
                     <?php else: ?>
                         <?php foreach ($menuItems as $menuItem): ?>
                             <tr>
-                                <td><?= htmlspecialchars($menuItem['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td>
+                                    <span><?= htmlspecialchars($menuItem['name'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    <small class="inventory-menu-item-category"><?= htmlspecialchars($menuItem['category'] . ' - ' . $menuItem['sub_category'], ENT_QUOTES, 'UTF-8') ?></small>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -105,47 +108,52 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
     $editName = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
         ? $inventoryEditName
         : $menuInventoryName;
+    $editQuantity = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
+        ? $inventoryEditQuantity
+        : (string) $selectedInventory['quantity'];
     ?>
     <div class="modal fade" id="editStockModal" tabindex="-1" aria-labelledby="editStockModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content inventory-modal">
-                <form method="post" action="index.php?inventory_id=<?= (int) $menuInventoryId ?>">
-                    <input type="hidden" name="action" value="edit_inventory">
-                    <input type="hidden" name="inventory_id" value="<?= (int) $menuInventoryId ?>">
-                    <div class="modal-header">
-                        <h2 class="modal-title fs-5" id="editStockModalTitle">Edit stock item</h2>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <form class="modal-content inventory-modal" method="post" action="index.php?inventory_id=<?= (int) $menuInventoryId ?>">
+                <input type="hidden" name="action" value="edit_inventory">
+                <input type="hidden" name="inventory_id" value="<?= (int) $menuInventoryId ?>">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="editStockModalTitle">Edit stock item</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <?php if ($inventoryEditError !== '' && $inventoryEditId === $menuInventoryId): ?>
+                        <div class="alert alert-danger" role="alert"><?= htmlspecialchars($inventoryEditError, ENT_QUOTES, 'UTF-8') ?></div>
+                    <?php endif; ?>
+                    <div class="mb-3">
+                        <label class="form-label" for="editStockName">Name</label>
+                        <input class="form-control" id="editStockName" name="name" type="text" maxlength="100" value="<?= htmlspecialchars($editName, ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
-                    <div class="modal-body">
-                        <?php if ($inventoryEditError !== '' && $inventoryEditId === $menuInventoryId): ?>
-                            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($inventoryEditError, ENT_QUOTES, 'UTF-8') ?></div>
-                        <?php endif; ?>
-                        <div class="mb-3">
-                            <label class="form-label" for="editStockName">Name</label>
-                            <input class="form-control" id="editStockName" name="name" type="text" maxlength="100" value="<?= htmlspecialchars($editName, ENT_QUOTES, 'UTF-8') ?>" required>
+                    <div class="mb-3">
+                        <label class="form-label" for="editStockQuantity">Quantity</label>
+                        <input class="form-control" id="editStockQuantity" name="quantity" type="number" min="0" max="2147483647" step="1" value="<?= htmlspecialchars($editQuantity, ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <fieldset>
+                        <legend class="form-label">Associated menu items</legend>
+                        <label class="visually-hidden" for="menuItemSearch">Search menu items</label>
+                        <input class="form-control mb-2" id="menuItemSearch" type="search" placeholder="Search menu items" autocomplete="off" aria-controls="menuItemOptions">
+                        <p class="small text-muted mb-2" id="menuItemSearchEmpty" role="status" hidden>No menu items match your search.</p>
+                        <div class="inventory-menu-options" id="menuItemOptions">
+                            <?php foreach ($allMenuItems as $menuItem): ?>
+                                <?php $menuItemId = (int) $menuItem['id']; ?>
+                                <label class="inventory-menu-option" for="stockMenuItem<?= $menuItemId ?>">
+                                    <input id="stockMenuItem<?= $menuItemId ?>" name="menu_item_ids[]" type="checkbox" value="<?= $menuItemId ?>"<?= in_array($menuItemId, $selectedMenuItemIds, true) ? ' checked' : '' ?>>
+                                    <span><?= htmlspecialchars($menuItem['name'], ENT_QUOTES, 'UTF-8') ?><small><?= htmlspecialchars($menuItem['category'] . ' · ' . $menuItem['sub_category'], ENT_QUOTES, 'UTF-8') ?></small></span>
+                                </label>
+                            <?php endforeach; ?>
                         </div>
-                        <fieldset>
-                            <legend class="form-label">Associated menu items</legend>
-                            <label class="visually-hidden" for="menuItemSearch">Search menu items</label>
-                            <input class="form-control mb-2" id="menuItemSearch" type="search" placeholder="Search menu items" autocomplete="off" aria-controls="menuItemOptions">
-                            <p class="small text-muted mb-2" id="menuItemSearchEmpty" role="status" hidden>No menu items match your search.</p>
-                            <div class="inventory-menu-options" id="menuItemOptions">
-                                <?php foreach ($allMenuItems as $menuItem): ?>
-                                    <?php $menuItemId = (int) $menuItem['id']; ?>
-                                    <label class="inventory-menu-option" for="stockMenuItem<?= $menuItemId ?>">
-                                        <input id="stockMenuItem<?= $menuItemId ?>" name="menu_item_ids[]" type="checkbox" value="<?= $menuItemId ?>"<?= in_array($menuItemId, $selectedMenuItemIds, true) ? ' checked' : '' ?>>
-                                        <span><?= htmlspecialchars($menuItem['name'], ENT_QUOTES, 'UTF-8') ?><small><?= htmlspecialchars($menuItem['category'] . ' · ' . $menuItem['sub_category'], ENT_QUOTES, 'UTF-8') ?></small></span>
-                                    </label>
-                                <?php endforeach; ?>
-                            </div>
-                        </fieldset>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="inventory-add-button">Save changes</button>
-                    </div>
-                </form>
-            </div>
+                    </fieldset>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="inventory-add-button">Save changes</button>
+                </div>
+            </form>
         </div>
     </div>
     <script>
