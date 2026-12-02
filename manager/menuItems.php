@@ -26,12 +26,60 @@ $categories = ['Drinks', 'Food'];
 $itemsByCategory = ['Drinks' => [], 'Food' => []];
 $error = '';
 $activeModal = '';
+$addName = '';
+$addPrice = '';
+$addCategory = 'Drinks';
+$addSubCategory = $subCategories['Drinks'][0];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $action = $_POST['action'] ?? '';
     $itemId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
-    if ($itemId === false || $itemId === null) {
+    if ($action === 'add') {
+        $activeModal = 'addMenuItemModal';
+        $nameInput = $_POST['name'] ?? null;
+        $addName = is_string($nameInput) ? trim($nameInput) : '';
+        $priceInput = $_POST['price'] ?? null;
+        $addPrice = is_scalar($priceInput) ? (string) $priceInput : '';
+        $price = filter_var($priceInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        $categoryInput = $_POST['category'] ?? null;
+        $subCategoryInput = $_POST['sub_category'] ?? null;
+        $addCategory = is_string($categoryInput) && isset($subCategories[$categoryInput])
+            ? $categoryInput
+            : 'Drinks';
+        $addSubCategoryOptions = $subCategories[$addCategory];
+        $addSubCategory = is_string($subCategoryInput) && in_array($subCategoryInput, $addSubCategoryOptions, true)
+            ? $subCategoryInput
+            : $addSubCategoryOptions[0];
+
+        if (!is_string($nameInput) || $addName === '' || strlen($addName) > 100) {
+            $error = 'Enter a name of up to 100 characters.';
+        } elseif ($price === false || $price === null) {
+            $error = 'Enter a valid price in PHP.';
+        } elseif (
+            !is_string($categoryInput)
+            || !isset($subCategories[$categoryInput])
+            || !is_string($subCategoryInput)
+            || !in_array($subCategoryInput, $subCategories[$categoryInput], true)
+        ) {
+            $error = 'Choose a valid category and subcategory.';
+        } else {
+            try {
+                $name = $addName;
+                $category = $categoryInput;
+                $subCategory = $subCategoryInput;
+                $statement = $conn->prepare('INSERT INTO menu_items (name, price, category, sub_category) VALUES (?, ?, ?, ?)');
+                $statement->bind_param('siss', $name, $price, $category, $subCategory);
+                $statement->execute();
+                $statement->close();
+                header('Location: menuItems.php?status=added');
+                exit;
+            } catch (mysqli_sql_exception $exception) {
+                error_log($exception->getMessage());
+                $error = 'Unable to add this menu item. Please try again.';
+            }
+        }
+    } elseif ($itemId === false || $itemId === null) {
         $error = 'A valid menu item ID is required.';
     } elseif ($action === 'edit') {
         $activeModal = 'editModal-' . $itemId;
@@ -101,14 +149,16 @@ try {
 $status = $_GET['status'] ?? '';
 $statusMessage = $status === 'updated'
     ? 'Menu item updated successfully.'
-    : ($status === 'deleted' ? 'Menu item deleted successfully.' : '');
+    : ($status === 'deleted'
+        ? 'Menu item deleted successfully.'
+        : ($status === 'added' ? 'Menu item added successfully.' : ''));
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=18">
+    <link rel="stylesheet" href="../styles.css?v=19">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Manager | Menu Items</title>
 </head>
@@ -149,8 +199,15 @@ $statusMessage = $status === 'updated'
                 <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
 
+            <div class="manager-menu-tools">
+                <label class="visually-hidden" for="menuItemSearch">Search menu items</label>
+                <input class="form-control manager-menu-search" id="menuItemSearch" type="search" placeholder="Search menu items" autocomplete="off">
+                <button class="btn manager-menu-add-button" type="button" data-bs-toggle="modal" data-bs-target="#addMenuItemModal">Add Menu Item</button>
+            </div>
+            <p class="text-muted" id="menuItemSearchEmpty" role="status" hidden>No menu items match your search.</p>
+
             <?php foreach ($categories as $category): ?>
-                <section class="admin-content mb-4" aria-labelledby="<?= strtolower($category) ?>Heading">
+                <section class="admin-content mb-4 manager-menu-category" aria-labelledby="<?= strtolower($category) ?>Heading">
                     <div class="admin-heading">
                         <h2 class="h3" id="<?= strtolower($category) ?>Heading"><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8') ?></h2>
                     </div>
@@ -167,7 +224,7 @@ $statusMessage = $status === 'updated'
                             <?php if ($itemsByCategory[$category] === []): ?>
                                 <tbody>
                                     <tr>
-                                        <td class="text-center text-muted py-4" colspan="4">No <?= htmlspecialchars(strtolower($category), ENT_QUOTES, 'UTF-8') ?> found.</td>
+                                        <td class="text-center text-muted py-4 manager-menu-empty" colspan="4">No <?= htmlspecialchars(strtolower($category), ENT_QUOTES, 'UTF-8') ?> found.</td>
                                     </tr>
                                 </tbody>
                             <?php else: ?>
@@ -178,12 +235,12 @@ $statusMessage = $status === 'updated'
                                 }
                                 ?>
                                 <?php foreach ($groupedItems as $subCategory => $items): ?>
-                                    <tbody>
-                                        <tr class="table-light">
+                                    <tbody class="manager-menu-subcategory">
+                                        <tr class="table-light manager-menu-subcategory-heading">
                                             <th class="text-uppercase small" colspan="4" scope="rowgroup"><?= htmlspecialchars($subCategory, ENT_QUOTES, 'UTF-8') ?></th>
                                         </tr>
                                         <?php foreach ($items as $item): ?>
-                                            <tr>
+                                            <tr class="manager-menu-item-row" data-search-text="<?= htmlspecialchars($item['name'] . ' ' . $category . ' ' . $subCategory . ' ' . $item['price'] . ' ' . $item['id'], ENT_QUOTES, 'UTF-8') ?>">
                                                 <td><?= htmlspecialchars((string) $item['id'], ENT_QUOTES, 'UTF-8') ?></td>
                                                 <td><?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?></td>
                                                 <td><?= htmlspecialchars(number_format((int) $item['price']), ENT_QUOTES, 'UTF-8') ?></td>
@@ -204,6 +261,55 @@ $statusMessage = $status === 'updated'
             <?php endforeach; ?>
         </div>
     </main>
+
+    <div class="modal fade" id="addMenuItemModal" tabindex="-1" aria-labelledby="addMenuItemModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="post">
+                    <input type="hidden" name="action" value="add">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="addMenuItemModalTitle">Add Menu Item</h2>
+                        <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <?php if ($error !== '' && $activeModal === 'addMenuItemModal'): ?>
+                            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php endif; ?>
+                        <div class="mb-3">
+                            <label class="form-label" for="add-menu-item-name">Name</label>
+                            <input class="form-control" id="add-menu-item-name" name="name" type="text" maxlength="100" value="<?= htmlspecialchars($addName, ENT_QUOTES, 'UTF-8') ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="add-menu-item-price">Price (PHP)</label>
+                            <input class="form-control" id="add-menu-item-price" name="price" type="number" min="0" step="1" value="<?= htmlspecialchars($addPrice, ENT_QUOTES, 'UTF-8') ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="add-menu-item-category">Category</label>
+                            <select class="form-select" id="add-menu-item-category" name="category" required>
+                                <?php foreach ($categories as $availableCategory): ?>
+                                    <option value="<?= htmlspecialchars($availableCategory, ENT_QUOTES, 'UTF-8') ?>" <?= $addCategory === $availableCategory ? 'selected' : '' ?>><?= htmlspecialchars($availableCategory, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" for="add-menu-item-subcategory">Subcategory</label>
+                            <select class="form-select" id="add-menu-item-subcategory" name="sub_category" required>
+                                <?php foreach ($subCategories as $parentCategory => $availableSubCategories): ?>
+                                    <?php foreach ($availableSubCategories as $availableSubCategory): ?>
+                                        <option value="<?= htmlspecialchars($availableSubCategory, ENT_QUOTES, 'UTF-8') ?>" data-category="<?= htmlspecialchars($parentCategory, ENT_QUOTES, 'UTF-8') ?>" <?= $addSubCategory === $availableSubCategory ? 'selected' : '' ?>><?= htmlspecialchars($availableSubCategory, ENT_QUOTES, 'UTF-8') ?></option>
+                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn manager-menu-add-button" type="submit">Add Menu Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <?php foreach ($itemsByCategory as $items): ?>
         <?php foreach ($items as $item): ?>
@@ -286,10 +392,7 @@ $statusMessage = $status === 'updated'
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        document.querySelectorAll('[id^="category-"]').forEach(function (categorySelect) {
-            var itemId = categorySelect.id.replace('category-', '');
-            var subCategorySelect = document.getElementById('sub-category-' + itemId);
-
+        function attachSubCategoryFilter(categorySelect, subCategorySelect) {
             function updateSubCategories() {
                 var matchingOptions = [];
                 Array.from(subCategorySelect.options).forEach(function (option) {
@@ -307,6 +410,51 @@ $statusMessage = $status === 'updated'
 
             categorySelect.addEventListener('change', updateSubCategories);
             updateSubCategories();
+        }
+
+        document.querySelectorAll('[id^="category-"]').forEach(function (categorySelect) {
+            var itemId = categorySelect.id.replace('category-', '');
+            var subCategorySelect = document.getElementById('sub-category-' + itemId);
+            attachSubCategoryFilter(categorySelect, subCategorySelect);
+        });
+
+        attachSubCategoryFilter(
+            document.getElementById('add-menu-item-category'),
+            document.getElementById('add-menu-item-subcategory')
+        );
+
+        var menuItemSearch = document.getElementById('menuItemSearch');
+        var menuItemSearchEmpty = document.getElementById('menuItemSearchEmpty');
+        menuItemSearch.addEventListener('input', function () {
+            var query = this.value.trim().toLocaleLowerCase();
+            var matchingItems = 0;
+
+            document.querySelectorAll('.manager-menu-category').forEach(function (section) {
+                var sectionMatches = 0;
+                section.querySelectorAll('.manager-menu-item-row').forEach(function (row) {
+                    var matches = row.dataset.searchText.toLocaleLowerCase().includes(query);
+                    row.hidden = !matches;
+                    if (matches) {
+                        sectionMatches++;
+                    }
+                });
+
+                section.querySelectorAll('.manager-menu-subcategory').forEach(function (group) {
+                    var groupMatches = group.querySelector('.manager-menu-item-row:not([hidden])') !== null;
+                    group.querySelector('.manager-menu-subcategory-heading').hidden = !groupMatches;
+                    group.hidden = !groupMatches;
+                });
+
+                var emptyRow = section.querySelector('.manager-menu-empty');
+                if (emptyRow) {
+                    emptyRow.hidden = query !== '';
+                }
+
+                section.hidden = query !== '' && sectionMatches === 0;
+                matchingItems += sectionMatches;
+            });
+
+            menuItemSearchEmpty.hidden = query === '' || matchingItems > 0;
         });
 
         <?php if ($activeModal !== ''): ?>

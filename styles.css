@@ -761,6 +761,31 @@ body {
     background: #fff;
     color: #9a4428;
 }
+.manager-menu-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.manager-menu-tools .manager-menu-search {
+    flex: 1 1 280px;
+    max-width: 460px;
+}
+.manager-page .manager-menu-add-button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 18px;
+    background: #b95f30;
+    color: #fff;
+    font-weight: 800;
+}
+.manager-page .manager-menu-add-button:hover,
+.manager-page .manager-menu-add-button:focus {
+    background: #9d4d25;
+    color: #fff;
+}
 
 /* Manager interface */
 .manager-page .site-header {
