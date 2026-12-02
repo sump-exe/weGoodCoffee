@@ -14,7 +14,7 @@ $menuState = pos_load_menu($conn);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=18">
+    <link rel="stylesheet" href="../styles.css?v=19">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Point of Sale | WeGoodCoffee</title>
 </head>
@@ -85,6 +85,15 @@ $menuState = pos_load_menu($conn);
         var deliveryInput = document.getElementById('deliveryInput');
         var checkoutButton = document.getElementById('checkoutButton');
         var clearCartButton = document.getElementById('clearCartButton');
+        var orderDrawer = document.querySelector('.pos-order-drawer');
+        var orderToggle = document.getElementById('orderToggle');
+        var cartItemCount = document.getElementById('cartItemCount');
+        var cartTotalPreview = document.getElementById('cartTotalPreview');
+
+        orderToggle.addEventListener('click', function () {
+            var isExpanded = orderDrawer.classList.toggle('is-expanded');
+            orderToggle.setAttribute('aria-expanded', String(isExpanded));
+        });
 
         function formatPrice(price) {
             return '₱' + new Intl.NumberFormat('en-PH', { maximumFractionDigits: 0 }).format(price);
@@ -120,6 +129,7 @@ $menuState = pos_load_menu($conn);
         function renderCart() {
             cartItems.replaceChildren();
             var total = 0;
+            var itemCount = 0;
 
             cart.forEach(function (quantity, itemId) {
                 var item = menuItems[itemId];
@@ -127,6 +137,7 @@ $menuState = pos_load_menu($conn);
                     return;
                 }
 
+                itemCount += quantity;
                 total += item.price * quantity;
                 var row = document.createElement('div');
                 row.className = 'pos-cart-item';
@@ -183,6 +194,8 @@ $menuState = pos_load_menu($conn);
 
             var deliveryFee = cart.size > 0 && deliveryCheckbox.checked ? 10 : 0;
             cartTotal.textContent = formatPrice(total + deliveryFee);
+            cartTotalPreview.textContent = formatPrice(total + deliveryFee);
+            cartItemCount.textContent = itemCount + (itemCount === 1 ? ' item' : ' items');
             deliveryInput.value = deliveryFee > 0 ? '1' : '0';
             checkoutButton.disabled = cart.size === 0;
             clearCartButton.disabled = cart.size === 0;
