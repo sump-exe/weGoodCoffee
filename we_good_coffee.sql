@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 30, 2026 at 01:05 PM
+-- Generation Time: Dec 02, 2026 at 05:52 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -31,25 +31,26 @@ CREATE TABLE `inventory` (
   `id` int(11) NOT NULL,
   `name` varchar(100) NOT NULL,
   `category` enum('Meat','Pasta','Sauce') NOT NULL,
-  `quantity` int(11) NOT NULL DEFAULT 0
+  `quantity` int(11) NOT NULL DEFAULT 0,
+  `low_stock` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `inventory`
 --
 
-INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`) VALUES
-(1, 'Tonkatsu', 'Meat', 0),
-(2, 'Bacon', 'Meat', 0),
-(3, 'Hungarian', 'Meat', 0),
-(4, 'Lasagna', 'Pasta', 0),
-(5, 'Linguine', 'Pasta', 0),
-(6, 'Penne', 'Pasta', 0),
-(7, 'Ketchup', 'Sauce', 0),
-(8, 'Soy Sauce', 'Sauce', 0),
-(9, 'Vinegar', 'Sauce', 0),
-(10, 'Oil', 'Sauce', 0),
-(11, 'Seasoning', 'Sauce', 0);
+INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`, `low_stock`) VALUES
+(1, 'Tonkatsu', 'Meat', 0, 0),
+(2, 'Bacon', 'Meat', 0, 0),
+(3, 'Hungarian', 'Meat', 0, 0),
+(4, 'Lasagna', 'Pasta', 0, 0),
+(5, 'Linguine', 'Pasta', 0, 0),
+(6, 'Penne', 'Pasta', 0, 0),
+(7, 'Ketchup', 'Sauce', 0, 0),
+(8, 'Soy Sauce', 'Sauce', 0, 0),
+(9, 'Vinegar', 'Sauce', 0, 0),
+(10, 'Oil', 'Sauce', 0, 0),
+(11, 'Seasoning', 'Sauce', 0, 0);
 
 -- --------------------------------------------------------
 
@@ -3379,7 +3380,9 @@ INSERT INTO `orders` (`id`, `order_date`, `delivery`, `total_price`) VALUES
 (20537, '2026-12-07 12:03:27', 1, 320),
 (20538, '2026-12-07 12:22:00', 0, 440),
 (20539, '2026-12-07 13:16:05', 0, 390),
-(20540, '2026-12-07 21:57:56', 0, 590);
+(20540, '2026-12-07 21:57:56', 0, 590),
+(20541, '2026-12-01 20:41:41', 0, 645),
+(20542, '2026-12-01 21:44:52', 0, 300);
 
 -- --------------------------------------------------------
 
@@ -11102,7 +11105,12 @@ INSERT INTO `order_items` (`order_id`, `menu_item_id`, `quantity`, `unit_price`)
 (20538, 19, 2, 140),
 (20539, 55, 3, 130),
 (20540, 16, 2, 155),
-(20540, 19, 2, 140);
+(20540, 19, 2, 140),
+(20541, 3, 2, 135),
+(20541, 12, 1, 10),
+(20541, 28, 1, 80),
+(20541, 29, 3, 95),
+(20542, 63, 2, 150);
 
 -- --------------------------------------------------------
 
@@ -11209,7 +11217,65 @@ INSERT INTO `sessions` (`id`, `username`, `role`, `time_in`, `time_out`) VALUES
 (85, 'admin', 'admin', '2026-11-30 13:34:05', '2026-11-30 13:34:30'),
 (86, 'admin', 'admin', '2026-11-30 13:34:43', '2026-11-30 13:35:00'),
 (87, 'manager', 'manager', '2026-11-30 15:42:41', '2026-11-30 15:43:32'),
-(88, 'admin', 'admin', '2026-11-30 15:43:37', '2026-11-30 15:43:41');
+(88, 'admin', 'admin', '2026-11-30 15:43:37', '2026-11-30 15:43:41'),
+(89, 'cashier', 'cashier', '2026-11-30 20:06:25', '2026-11-30 20:08:49'),
+(90, 'manager', 'manager', '2026-11-30 20:09:03', '2026-11-30 20:09:07'),
+(91, 'manager', 'manager', '2026-12-01 15:21:39', '2026-12-01 15:21:55'),
+(92, 'inventory', 'inventory_staff', '2026-12-01 15:22:07', '2026-12-01 15:22:24'),
+(93, 'cashier', 'cashier', '2026-12-01 20:40:50', '2026-12-01 20:43:53'),
+(94, 'inventory', 'inventory_staff', '2026-12-01 20:45:26', '2026-12-01 20:46:58'),
+(95, 'cashier', 'cashier', '2026-12-01 20:47:17', '2026-12-01 20:47:25'),
+(96, 'manager', 'manager', '2026-12-01 20:47:30', '2026-12-01 20:50:39'),
+(97, 'admin', 'admin', '2026-12-01 20:50:54', '2026-12-01 20:51:13'),
+(98, 'snusnu', 'cashier', '2026-12-01 20:51:19', '2026-12-01 20:51:22'),
+(99, 'admin', 'admin', '2026-12-01 20:51:28', '2026-12-01 20:52:20'),
+(100, 'admin', 'admin', '2026-12-01 20:52:34', '2026-12-01 20:52:38'),
+(101, 'cashier', 'cashier', '2026-12-01 21:37:12', '2026-12-01 21:38:58'),
+(102, 'cashier', 'cashier', '2026-12-01 21:44:33', '2026-12-01 21:44:59'),
+(103, 'admin', 'admin', '2026-12-01 21:45:12', '2026-12-01 21:47:00'),
+(104, 'admin', 'admin', '2026-12-01 21:54:06', '2026-12-01 21:54:12'),
+(105, 'cashier', 'cashier', '2026-12-01 21:54:18', '2026-12-01 21:54:24'),
+(106, 'manager', 'manager', '2026-12-01 21:54:31', '2026-12-01 21:54:34'),
+(107, 'inventory', 'inventory_staff', '2026-12-01 21:54:43', '2026-12-01 21:54:48'),
+(108, 'inventory', 'inventory_staff', '2026-12-01 21:56:57', '2026-12-01 22:04:23'),
+(109, 'inventory', 'inventory_staff', '2026-12-01 22:04:33', '2026-12-01 22:07:32'),
+(110, 'inventory', 'inventory_staff', '2026-12-01 22:07:39', '2026-12-01 22:08:03'),
+(111, 'inventory', 'inventory_staff', '2026-12-01 22:08:22', '2026-12-01 22:08:31'),
+(112, 'inventory', 'inventory_staff', '2026-12-01 22:11:30', '2026-12-01 22:11:51'),
+(113, 'inventory', 'inventory_staff', '2026-12-01 22:12:05', '2026-12-01 22:12:58'),
+(114, 'inventory', 'inventory_staff', '2026-12-01 22:16:03', '2026-12-01 22:16:33'),
+(115, 'inventory', 'inventory_staff', '2026-12-01 22:21:13', '2026-12-01 22:23:31'),
+(116, 'inventory', 'inventory_staff', '2026-12-01 22:24:33', '2026-12-01 22:24:53'),
+(117, 'inventory', 'inventory_staff', '2026-12-01 22:25:17', '2026-12-01 22:27:09'),
+(118, 'manager', 'manager', '2026-12-01 22:27:15', '2026-12-01 22:27:19'),
+(119, 'admin', 'admin', '2026-12-01 22:27:27', '2026-12-01 22:27:31'),
+(120, 'manager', 'manager', '2026-12-01 22:29:34', '2026-12-01 22:29:45'),
+(121, 'manager', 'manager', '2026-12-01 22:35:04', '2026-12-01 22:35:18'),
+(122, 'admin', 'admin', '2026-12-01 22:48:31', '2026-12-01 22:48:34'),
+(123, 'cashier', 'cashier', '2026-12-01 22:48:39', '2026-12-01 22:48:42'),
+(124, 'admin', 'admin', '2026-12-01 22:52:24', '2026-12-01 22:52:36'),
+(125, 'manager', 'manager', '2026-12-01 22:52:44', '2026-12-01 22:52:50'),
+(126, 'cashier', 'cashier', '2026-12-01 22:53:03', '2026-12-01 22:53:07'),
+(127, 'admin', 'admin', '2026-12-01 22:58:10', '2026-12-01 22:58:22'),
+(128, 'manager', 'manager', '2026-12-01 22:58:39', '2026-12-01 22:59:10'),
+(129, 'cashier', 'cashier', '2026-12-01 22:59:18', '2026-12-01 22:59:31'),
+(130, 'inventory', 'inventory_staff', '2026-12-01 23:00:30', '2026-12-01 23:02:33'),
+(131, 'inventory', 'inventory_staff', '2026-12-01 23:01:26', '2026-12-01 23:01:30'),
+(132, 'admin', 'admin', '2026-12-02 11:54:32', '2026-12-02 11:54:38'),
+(133, 'cashier', 'cashier', '2026-12-02 11:54:43', '2026-12-02 11:54:54'),
+(134, 'manager', 'manager', '2026-12-02 11:54:59', '2026-12-02 11:55:07'),
+(135, 'inventory', 'inventory_staff', '2026-12-02 11:55:15', '2026-12-02 11:55:30'),
+(136, 'admin', 'admin', '2026-12-02 11:55:45', '2026-12-02 11:56:47'),
+(137, 'cashier', 'cashier', '2026-12-02 12:10:29', '2026-12-02 12:10:37'),
+(138, 'cashier', 'cashier', '2026-12-02 12:10:53', '2026-12-02 12:11:05'),
+(139, 'inventory', 'inventory_staff', '2026-12-02 12:12:29', '2026-12-02 12:13:26'),
+(140, 'inventory', 'inventory_staff', '2026-12-02 12:17:37', '2026-12-02 12:17:45'),
+(141, 'inventory', 'inventory_staff', '2026-12-02 12:27:07', '2026-12-02 12:27:35'),
+(142, 'inventory', 'inventory_staff', '2026-12-02 12:30:22', '2026-12-02 12:36:20'),
+(143, 'inventory', 'inventory_staff', '2026-12-02 12:31:32', '2026-12-02 12:31:37'),
+(144, 'inventory', 'inventory_staff', '2026-12-02 12:36:39', '2026-12-02 12:36:44'),
+(145, 'admin', 'admin', '2026-12-02 12:44:56', '2026-12-02 12:51:10'),
+(146, 'admin', 'admin', '2026-12-02 12:45:05', '2026-12-02 12:45:38');
 
 -- --------------------------------------------------------
 
@@ -11304,19 +11370,19 @@ ALTER TABLE `menu_items`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20541;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20543;
 
 --
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=147;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- Constraints for dumped tables
