@@ -118,7 +118,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=21">
+    <link rel="stylesheet" href="../styles.css?v=22">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Inventory Staff | WeGoodCoffee</title>
 </head>
@@ -145,7 +145,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 <div class="col-lg-8">
                     <?php require __DIR__ . '/inventoryList.php'; ?>
                 </div>
-                <div class="col-lg-4 mobile-bottom-drawer" id="aboutIngredientDrawer">
+                <div class="col-lg-4 mobile-bottom-drawer inventory-about-drawer" id="aboutIngredientDrawer">
                     <?php require __DIR__ . '/menuItemList.php'; ?>
                 </div>
             </div>
