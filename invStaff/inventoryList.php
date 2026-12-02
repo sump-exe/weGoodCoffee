@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../_conn.php';
 
 $inventoryItems = [];
+$noStockItems = [];
+$lowStockItems = [];
 $inventoryError = '';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'add_stock') {
@@ -28,9 +30,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
 }
 
 try {
-    $inventoryResult = $conn->query('SELECT id, name, quantity FROM inventory ORDER BY name, id');
+    $inventoryResult = $conn->query('SELECT id, name, quantity, low_stock FROM inventory ORDER BY name, id');
     while ($inventoryRow = $inventoryResult->fetch_assoc()) {
         $inventoryItems[] = $inventoryRow;
+        if ((int) $inventoryRow['quantity'] === 0) {
+            $noStockItems[] = $inventoryRow['name'];
+        }
+        if ((int) $inventoryRow['low_stock'] === 1) {
+            $lowStockItems[] = $inventoryRow['name'];
+        }
     }
     $inventoryResult->free();
 } catch (mysqli_sql_exception $exception) {
@@ -46,6 +54,18 @@ try {
             <button class="inventory-add-button" type="button" data-bs-toggle="modal" data-bs-target="#addStockModal">Add stock item</button>
         </div>
     </div>
+    <?php if ($noStockItems !== []): ?>
+        <div class="alert alert-warning py-2 mb-2" role="status">
+            <strong>No stock:</strong>
+            <?php foreach ($noStockItems as $index => $itemName): ?><?= $index > 0 ? ', ' : '' ?><?= htmlspecialchars($itemName, ENT_QUOTES, 'UTF-8') ?><?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($lowStockItems !== []): ?>
+        <div class="alert alert-warning py-2 mb-3" role="status">
+            <strong>Low stock:</strong>
+            <?php foreach ($lowStockItems as $index => $itemName): ?><?= $index > 0 ? ', ' : '' ?><?= htmlspecialchars($itemName, ENT_QUOTES, 'UTF-8') ?><?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     <?php if ($inventoryError !== ''): ?>
         <div class="alert alert-danger mb-0" role="alert"><?= htmlspecialchars($inventoryError, ENT_QUOTES, 'UTF-8') ?></div>
     <?php else: ?>

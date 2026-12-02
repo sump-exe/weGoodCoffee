@@ -150,6 +150,15 @@ try {
     $error = 'Unable to load menu items. Please try again.';
 }
 
+$unavailableMenuItems = [];
+foreach ($itemsByCategory as $categoryItems) {
+    foreach ($categoryItems as $item) {
+        if ((int) $item['availability'] === 0) {
+            $unavailableMenuItems[] = $item['name'];
+        }
+    }
+}
+
 $status = $_GET['status'] ?? '';
 $statusMessage = $status === 'updated'
     ? 'Menu item updated successfully.'
@@ -208,6 +217,12 @@ $statusMessage = $status === 'updated'
                 <input class="form-control manager-menu-search" id="menuItemSearch" type="search" placeholder="Search menu items" autocomplete="off">
                 <button class="btn manager-menu-add-button" type="button" data-bs-toggle="modal" data-bs-target="#addMenuItemModal">Add Menu Item</button>
             </div>
+            <?php if ($unavailableMenuItems !== []): ?>
+                <div class="alert alert-warning py-2 mb-3" role="status">
+                    <strong>Unavailable menu items:</strong>
+                    <?php foreach ($unavailableMenuItems as $index => $itemName): ?><?= $index > 0 ? ', ' : '' ?><?= htmlspecialchars($itemName, ENT_QUOTES, 'UTF-8') ?><?php endforeach; ?>
+                </div>
+            <?php endif; ?>
             <p class="text-muted" id="menuItemSearchEmpty" role="status" hidden>No menu items match your search.</p>
 
             <?php foreach ($categories as $category): ?>
