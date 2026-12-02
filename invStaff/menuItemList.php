@@ -49,13 +49,13 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
         }
     } catch (mysqli_sql_exception $exception) {
         error_log($exception->getMessage());
-        $menuError = 'Unable to load menu items. Please try again.';
+        $menuError = 'Unable to load ingredient information. Please try again.';
     }
 }
 ?>
 <section class="admin-content" aria-labelledby="menu-item-list-title">
     <div class="menu-items-heading">
-        <h2 class="h3" id="menu-item-list-title">Menu Items</h2>
+        <h2 class="h3" id="menu-item-list-title">About Ingredient</h2>
         <?php if ($menuInventoryName !== ''): ?>
             <button class="inventory-select-button" type="button" data-bs-toggle="modal" data-bs-target="#editStockModal">Edit</button>
         <?php endif; ?>
@@ -73,13 +73,13 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
             <table class="table admin-table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th scope="col">Menu Item</th>
+                        <th scope="col">About Ingredient</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if ($menuItems === []): ?>
                         <tr>
-                            <td class="text-center text-muted py-4">No menu items linked to this stock item.</td>
+                            <td class="text-center text-muted py-4">No ingredients linked to this stock item.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($menuItems as $menuItem): ?>
@@ -134,10 +134,10 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
                         <input class="form-control" id="editStockQuantity" name="quantity" type="number" min="0" max="2147483647" step="1" value="<?= htmlspecialchars($editQuantity, ENT_QUOTES, 'UTF-8') ?>" required>
                     </div>
                     <fieldset>
-                        <legend class="form-label">Associated menu items</legend>
-                        <label class="visually-hidden" for="menuItemSearch">Search menu items</label>
-                        <input class="form-control mb-2" id="menuItemSearch" type="search" placeholder="Search menu items" autocomplete="off" aria-controls="menuItemOptions">
-                        <p class="small text-muted mb-2" id="menuItemSearchEmpty" role="status" hidden>No menu items match your search.</p>
+                        <legend class="form-label">Associated ingredients</legend>
+                        <label class="visually-hidden" for="menuItemSearch">Search ingredients</label>
+                        <input class="form-control mb-2" id="menuItemSearch" type="search" placeholder="Search ingredients" autocomplete="off" aria-controls="menuItemOptions">
+                        <p class="small text-muted mb-2" id="menuItemSearchEmpty" role="status" hidden>No ingredients match your search.</p>
                         <div class="inventory-menu-options" id="menuItemOptions">
                             <?php foreach ($allMenuItems as $menuItem): ?>
                                 <?php $menuItemId = (int) $menuItem['id']; ?>

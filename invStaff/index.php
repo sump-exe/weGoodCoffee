@@ -29,12 +29,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     }
 
     if (!is_array($menuItemIdsInput)) {
-        $inventoryEditError = 'Choose valid menu items.';
+        $inventoryEditError = 'Choose valid ingredients.';
     } else {
         foreach ($menuItemIdsInput as $menuItemIdInput) {
             $menuItemId = filter_var($menuItemIdInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($menuItemId === false || $menuItemId === null) {
-                $inventoryEditError = 'Choose valid menu items.';
+                $inventoryEditError = 'Choose valid ingredients.';
                 continue;
             }
             $submittedMenuItemIds[] = $menuItemId;
@@ -54,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
 
             foreach ($submittedMenuItemIds as $menuItemId) {
                 if (!isset($availableMenuItemIds[$menuItemId])) {
-                    $inventoryEditError = 'One or more selected menu items are unavailable.';
+                    $inventoryEditError = 'One or more selected ingredients are unavailable.';
                     break;
                 }
             }
@@ -128,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
         <div class="container">
             <section class="inventory-heading mb-4" aria-labelledby="inventory-title">
                 <h1 id="inventory-title">Inventory Staff</h1>
-                <p>Track stock and see which menu items use it.</p>
+                <p>Track stock and see which items use each ingredient.</p>
             </section>
             <?php if ($inventoryEditError !== '' && $inventoryEditId === null): ?>
                 <div class="alert alert-danger" role="alert"><?= htmlspecialchars($inventoryEditError, ENT_QUOTES, 'UTF-8') ?></div>
