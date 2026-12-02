@@ -381,7 +381,7 @@ body {
 .login-stage {
     min-height: calc(100vh - 49px);
     grid-template-columns: 260px 294px;
-    align-content: center;
+    align-content: safe center;
     justify-content: center;
     gap: 130px;
     padding: 38px 40px 58px;
