@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 02, 2026 at 07:41 AM
+-- Generation Time: Dec 02, 2026 at 08:21 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -40,17 +40,17 @@ CREATE TABLE `inventory` (
 --
 
 INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`, `low_stock`) VALUES
-(1, 'Tonkatsu', 'Meat', 0, 0),
-(2, 'Bacon', 'Meat', 0, 0),
-(3, 'Hungarian', 'Meat', 0, 0),
-(4, 'Lasagna', 'Pasta', 0, 0),
-(5, 'Linguine', 'Pasta', 0, 0),
-(6, 'Penne', 'Pasta', 0, 0),
-(7, 'Ketchup', 'Sauce', 0, 0),
-(8, 'Soy Sauce', 'Sauce', 0, 0),
-(9, 'Vinegar', 'Sauce', 0, 0),
-(10, 'Oil', 'Sauce', 0, 0),
-(11, 'Seasoning', 'Sauce', 0, 0);
+(1, 'Tonkatsu', 'Meat', 20, 0),
+(2, 'Bacon', 'Meat', 20, 0),
+(3, 'Hungarian', 'Meat', 5, 1),
+(4, 'Lasagna', 'Pasta', 20, 0),
+(5, 'Linguine', 'Pasta', 20, 0),
+(6, 'Penne', 'Pasta', 20, 0),
+(7, 'Ketchup', 'Sauce', 20, 0),
+(8, 'Soy Sauce', 'Sauce', 30, 0),
+(9, 'Vinegar', 'Sauce', 20, 0),
+(10, 'Oil', 'Sauce', 80, 0),
+(11, 'Seasoning', 'Sauce', 70, 0);
 
 -- --------------------------------------------------------
 
@@ -137,103 +137,95 @@ CREATE TABLE `menu_items` (
 -- Dumping data for table `menu_items`
 --
 
-INSERT INTO `menu_items` (`id`, `name`, `price`, `category`, `sub_category`, `availability`) VALUES
-(1, 'Adobo', 140, 'Food', 'Rice Bowl', 1),
-(2, 'Hungarian Sausage', 140, 'Food', 'Rice Bowl', 1),
-(3, 'Chicken Bites - Garlic Parmesan', 135, 'Food', 'Rice Bowl', 1),
-(4, 'Chicken Bites - Spicy Korean', 135, 'Food', 'Rice Bowl', 1),
-(5, 'Chicken Bites - Thyme & Lemon', 135, 'Food', 'Rice Bowl', 1),
-(6, 'Pork Tonkatsu', 135, 'Food', 'Rice Bowl', 1),
-(7, 'Tapa', 140, 'Food', 'Rice Bowl', 1),
-(8, 'Korean Spam', 135, 'Food', 'Rice Bowl', 1),
-(9, 'Longganisa Rice Bowl', 130, 'Food', 'Rice Bowl', 1),
-(10, 'Fishy Nuggies', 100, 'Food', 'Rice Bowl', 1),
-(11, 'Egg', 15, 'Food', 'Add Ons', 1),
-(12, 'Large Rice', 10, 'Food', 'Add Ons', 1),
-(13, 'Tuna Pesto', 150, 'Food', 'Pasta', 1),
-(14, 'Creamy Carbonara', 140, 'Food', 'Pasta', 1),
-(15, 'Lasagna', 160, 'Food', 'Pasta', 1),
-(16, 'Grilled Ham & Cheese', 155, 'Food', 'Sandwiches', 1),
-(17, 'Spam Sandwich', 155, 'Food', 'Sandwiches', 1),
-(18, 'Hungarian Sausage', 155, 'Food', 'Sandwiches', 1),
-(19, 'Tuna Melt', 140, 'Food', 'Sandwiches', 1),
-(20, 'Churro Bites - Caramel', 80, 'Food', 'Dessert', 1),
-(21, 'Churro Bites - Chocolate', 80, 'Food', 'Dessert', 1),
-(22, 'We Good Oreos', 100, 'Food', 'Dessert', 1),
-(23, 'Fries - Cheese', 75, 'Food', 'Snacks', 1),
-(24, 'Fries - Barbecue', 75, 'Food', 'Snacks', 1),
-(25, 'Fries - Sour Cream', 75, 'Food', 'Snacks', 1),
-(26, 'Fries - Truffle', 75, 'Food', 'Snacks', 1),
-(27, 'Mojos', 100, 'Food', 'Snacks', 1),
-(28, 'Americano (Medium)', 80, 'Drinks', 'Coffee', 1),
-(29, 'Americano (Large)', 95, 'Drinks', 'Coffee', 1),
-(30, 'Latte (Medium)', 100, 'Drinks', 'Coffee', 1),
-(31, 'Latte (Large)', 120, 'Drinks', 'Coffee', 1),
-(32, 'Spanish Latte (Medium)', 120, 'Drinks', 'Coffee', 1),
-(33, 'Spanish Latte (Large)', 140, 'Drinks', 'Coffee', 1),
-(34, 'Mocha (Medium)', 125, 'Drinks', 'Coffee', 1),
-(35, 'Mocha (Large)', 145, 'Drinks', 'Coffee', 1),
-(36, 'White Mocha (Medium)', 125, 'Drinks', 'Coffee', 1),
-(37, 'White Mocha (Large)', 145, 'Drinks', 'Coffee', 1),
-(38, 'Caramel Macchiato (Medium)', 135, 'Drinks', 'Coffee', 1),
-(39, 'Caramel Macchiato (Large)', 150, 'Drinks', 'Coffee', 1),
-(40, 'Espresso Matcha (Medium)', 140, 'Drinks', 'Coffee', 1),
-(41, 'Espresso Matcha (Large)', 155, 'Drinks', 'Coffee', 1),
-(42, 'We Good Coffee (Medium)', 135, 'Drinks', 'Coffee', 1),
-(43, 'Pink Drink (Medium)', 125, 'Drinks', 'Milk-Based Beverages', 1),
-(44, 'Pink Drink (Large)', 145, 'Drinks', 'Milk-Based Beverages', 1),
-(45, 'Blueberry Milk (Medium)', 120, 'Drinks', 'Milk-Based Beverages', 1),
-(46, 'Blueberry Milk (Large)', 140, 'Drinks', 'Milk-Based Beverages', 1),
-(47, 'Chocolate Milk (Medium)', 130, 'Drinks', 'Milk-Based Beverages', 1),
-(48, 'Chocolate Milk (Large)', 150, 'Drinks', 'Milk-Based Beverages', 1),
-(49, 'Choco Berry Milk (Medium)', 135, 'Drinks', 'Milk-Based Beverages', 1),
-(50, 'Choco Berry Milk (Large)', 155, 'Drinks', 'Milk-Based Beverages', 1),
-(51, 'Matcha Latte (Medium)', 135, 'Drinks', 'Matcha Series', 1),
-(52, 'Matcha Latte (Large)', 155, 'Drinks', 'Matcha Series', 1),
-(53, 'Strawberry Matcha (Medium)', 140, 'Drinks', 'Matcha Series', 1),
-(54, 'Strawberry Matcha (Large)', 160, 'Drinks', 'Matcha Series', 1),
-(55, 'Brown Sugar Matcha (Medium)', 130, 'Drinks', 'Matcha Series', 1),
-(56, 'Brown Sugar Matcha (Large)', 150, 'Drinks', 'Matcha Series', 1),
-(57, 'Caramel Matcha (Medium)', 140, 'Drinks', 'Matcha Series', 1),
-(58, 'Caramel Matcha (Large)', 160, 'Drinks', 'Matcha Series', 1),
-(59, 'Espresso Matcha (Medium)', 145, 'Drinks', 'Matcha Series', 1),
-(60, 'Espresso Matcha (Large)', 165, 'Drinks', 'Matcha Series', 1),
-(61, 'Strawberry Cream', 135, 'Drinks', 'Ice-Blended / Frappe', 1),
-(62, 'Blueberry Cream', 135, 'Drinks', 'Ice-Blended / Frappe', 1),
-(63, 'Matcha Cream', 150, 'Drinks', 'Ice-Blended / Frappe', 1),
-(64, 'Chocolate Chip Cream', 150, 'Drinks', 'Ice-Blended / Frappe', 1),
-(65, 'Caramel Affogato', 155, 'Drinks', 'Ice-Blended / Frappe', 1),
-(66, 'Hany Caramel', 145, 'Drinks', 'Ice-Blended / Frappe', 1),
-(67, 'Americano', 80, 'Drinks', 'Hot Drinks', 1),
-(68, 'Latte', 115, 'Drinks', 'Hot Drinks', 1),
-(69, 'Spanish Latte', 140, 'Drinks', 'Hot Drinks', 1),
-(70, 'Mocha', 145, 'Drinks', 'Hot Drinks', 1),
-(71, 'White Mocha', 145, 'Drinks', 'Hot Drinks', 1),
-(72, 'Caramel Macchiato', 150, 'Drinks', 'Hot Drinks', 1),
-(73, 'Espresso Matcha', 155, 'Drinks', 'Hot Drinks', 1),
-(74, 'Lemon Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1),
-(75, 'Lemon Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1),
-(76, 'Strawberry Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1),
-(77, 'Strawberry Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1),
-(78, 'Blueberry Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1),
-(79, 'Blueberry Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1),
-(80, 'Green Apple Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1),
-(81, 'Green Apple Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1),
-(82, 'Calamansi Refresher (Medium)', 65, 'Drinks', 'Refreshers', 1),
-(83, 'Blue Sparkle (Medium)', 55, 'Drinks', 'Refreshers', 1),
-(84, 'Blue Sparkle (Large)', 65, 'Drinks', 'Refreshers', 1),
-(85, 'Extra Shot', 30, 'Drinks', 'Add Ons', 1),
-(86, 'Extra Syrup', 20, 'Drinks', 'Add Ons', 1),
-(87, 'Extra Sauce', 20, 'Drinks', 'Add Ons', 1),
-(88, 'Whipped Cream', 30, 'Drinks', 'Add Ons', 1);
-
-UPDATE `menu_items` SET `manager_availability` = `availability`;
-UPDATE `menu_items` SET `availability` = `manager_availability`;
-UPDATE `menu_items`
-INNER JOIN `inv_items` ON `inv_items`.`menu_item_id` = `menu_items`.`id`
-INNER JOIN `inventory` ON `inventory`.`id` = `inv_items`.`inventory_id`
-SET `menu_items`.`availability` = 0
-WHERE `inventory`.`quantity` = 0;
+INSERT INTO `menu_items` (`id`, `name`, `price`, `category`, `sub_category`, `manager_availability`, `availability`) VALUES
+(1, 'Adobo', 140, 'Food', 'Rice Bowl', 1, 0),
+(2, 'Hungarian Sausage', 140, 'Food', 'Rice Bowl', 1, 0),
+(3, 'Chicken Bites - Garlic Parmesan', 135, 'Food', 'Rice Bowl', 1, 0),
+(4, 'Chicken Bites - Spicy Korean', 135, 'Food', 'Rice Bowl', 1, 0),
+(5, 'Chicken Bites - Thyme & Lemon', 135, 'Food', 'Rice Bowl', 1, 0),
+(6, 'Pork Tonkatsu', 135, 'Food', 'Rice Bowl', 1, 0),
+(7, 'Tapa', 140, 'Food', 'Rice Bowl', 1, 0),
+(8, 'Korean Spam', 135, 'Food', 'Rice Bowl', 1, 0),
+(9, 'Longganisa Rice Bowl', 130, 'Food', 'Rice Bowl', 1, 0),
+(10, 'Fishy Nuggies', 100, 'Food', 'Rice Bowl', 1, 0),
+(11, 'Egg', 15, 'Food', 'Add Ons', 1, 1),
+(12, 'Large Rice', 10, 'Food', 'Add Ons', 1, 1),
+(13, 'Tuna Pesto', 150, 'Food', 'Pasta', 1, 0),
+(14, 'Creamy Carbonara', 140, 'Food', 'Pasta', 1, 0),
+(15, 'Lasagna', 160, 'Food', 'Pasta', 1, 0),
+(16, 'Grilled Ham & Cheese', 155, 'Food', 'Sandwiches', 1, 1),
+(17, 'Spam Sandwich', 155, 'Food', 'Sandwiches', 1, 1),
+(18, 'Hungarian Sausage', 155, 'Food', 'Sandwiches', 1, 0),
+(19, 'Tuna Melt', 140, 'Food', 'Sandwiches', 1, 1),
+(20, 'Churro Bites - Caramel', 80, 'Food', 'Dessert', 1, 0),
+(21, 'Churro Bites - Chocolate', 80, 'Food', 'Dessert', 1, 0),
+(22, 'We Good Oreos', 100, 'Food', 'Dessert', 1, 1),
+(23, 'Fries - Cheese', 75, 'Food', 'Snacks', 1, 0),
+(24, 'Fries - Barbecue', 75, 'Food', 'Snacks', 1, 0),
+(25, 'Fries - Sour Cream', 75, 'Food', 'Snacks', 1, 0),
+(26, 'Fries - Truffle', 75, 'Food', 'Snacks', 1, 0),
+(27, 'Mojos', 100, 'Food', 'Snacks', 1, 0),
+(28, 'Americano (Medium)', 80, 'Drinks', 'Coffee', 1, 1),
+(29, 'Americano (Large)', 95, 'Drinks', 'Coffee', 1, 1),
+(30, 'Latte (Medium)', 100, 'Drinks', 'Coffee', 1, 1),
+(31, 'Latte (Large)', 120, 'Drinks', 'Coffee', 1, 1),
+(32, 'Spanish Latte (Medium)', 120, 'Drinks', 'Coffee', 1, 1),
+(33, 'Spanish Latte (Large)', 140, 'Drinks', 'Coffee', 1, 1),
+(34, 'Mocha (Medium)', 125, 'Drinks', 'Coffee', 1, 1),
+(35, 'Mocha (Large)', 145, 'Drinks', 'Coffee', 1, 1),
+(36, 'White Mocha (Medium)', 125, 'Drinks', 'Coffee', 1, 1),
+(37, 'White Mocha (Large)', 145, 'Drinks', 'Coffee', 1, 1),
+(38, 'Caramel Macchiato (Medium)', 135, 'Drinks', 'Coffee', 1, 1),
+(39, 'Caramel Macchiato (Large)', 150, 'Drinks', 'Coffee', 1, 1),
+(40, 'Espresso Matcha (Medium)', 140, 'Drinks', 'Coffee', 1, 1),
+(41, 'Espresso Matcha (Large)', 155, 'Drinks', 'Coffee', 1, 1),
+(42, 'We Good Coffee (Medium)', 135, 'Drinks', 'Coffee', 1, 1),
+(43, 'Pink Drink (Medium)', 125, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(44, 'Pink Drink (Large)', 145, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(45, 'Blueberry Milk (Medium)', 120, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(46, 'Blueberry Milk (Large)', 140, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(47, 'Chocolate Milk (Medium)', 130, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(48, 'Chocolate Milk (Large)', 150, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(49, 'Choco Berry Milk (Medium)', 135, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(50, 'Choco Berry Milk (Large)', 155, 'Drinks', 'Milk-Based Beverages', 1, 1),
+(51, 'Matcha Latte (Medium)', 135, 'Drinks', 'Matcha Series', 1, 1),
+(52, 'Matcha Latte (Large)', 155, 'Drinks', 'Matcha Series', 1, 1),
+(53, 'Strawberry Matcha (Medium)', 140, 'Drinks', 'Matcha Series', 1, 1),
+(54, 'Strawberry Matcha (Large)', 160, 'Drinks', 'Matcha Series', 1, 1),
+(55, 'Brown Sugar Matcha (Medium)', 130, 'Drinks', 'Matcha Series', 1, 1),
+(56, 'Brown Sugar Matcha (Large)', 150, 'Drinks', 'Matcha Series', 1, 1),
+(57, 'Caramel Matcha (Medium)', 140, 'Drinks', 'Matcha Series', 1, 1),
+(58, 'Caramel Matcha (Large)', 160, 'Drinks', 'Matcha Series', 1, 1),
+(59, 'Espresso Matcha (Medium)', 145, 'Drinks', 'Matcha Series', 1, 1),
+(60, 'Espresso Matcha (Large)', 165, 'Drinks', 'Matcha Series', 1, 1),
+(61, 'Strawberry Cream', 135, 'Drinks', 'Ice-Blended / Frappe', 1, 1),
+(62, 'Blueberry Cream', 135, 'Drinks', 'Ice-Blended / Frappe', 1, 1),
+(63, 'Matcha Cream', 150, 'Drinks', 'Ice-Blended / Frappe', 1, 1),
+(64, 'Chocolate Chip Cream', 150, 'Drinks', 'Ice-Blended / Frappe', 1, 1),
+(65, 'Caramel Affogato', 155, 'Drinks', 'Ice-Blended / Frappe', 1, 1),
+(66, 'Hany Caramel', 145, 'Drinks', 'Ice-Blended / Frappe', 1, 1),
+(67, 'Americano', 80, 'Drinks', 'Hot Drinks', 1, 1),
+(68, 'Latte', 115, 'Drinks', 'Hot Drinks', 1, 1),
+(69, 'Spanish Latte', 140, 'Drinks', 'Hot Drinks', 1, 1),
+(70, 'Mocha', 145, 'Drinks', 'Hot Drinks', 1, 1),
+(71, 'White Mocha', 145, 'Drinks', 'Hot Drinks', 1, 1),
+(72, 'Caramel Macchiato', 150, 'Drinks', 'Hot Drinks', 1, 1),
+(73, 'Espresso Matcha', 155, 'Drinks', 'Hot Drinks', 1, 1),
+(74, 'Lemon Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1, 1),
+(75, 'Lemon Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1, 1),
+(76, 'Strawberry Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1, 1),
+(77, 'Strawberry Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1, 1),
+(78, 'Blueberry Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1, 1),
+(79, 'Blueberry Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1, 1),
+(80, 'Green Apple Soda (Medium)', 75, 'Drinks', 'Fruit Sodas', 1, 1),
+(81, 'Green Apple Soda (Large)', 90, 'Drinks', 'Fruit Sodas', 1, 1),
+(82, 'Calamansi Refresher (Medium)', 65, 'Drinks', 'Refreshers', 1, 1),
+(83, 'Blue Sparkle (Medium)', 55, 'Drinks', 'Refreshers', 1, 1),
+(84, 'Blue Sparkle (Large)', 65, 'Drinks', 'Refreshers', 1, 1),
+(85, 'Extra Shot', 30, 'Drinks', 'Add Ons', 1, 1),
+(86, 'Extra Syrup', 20, 'Drinks', 'Add Ons', 1, 1),
+(87, 'Extra Sauce', 20, 'Drinks', 'Add Ons', 1, 1),
+(88, 'Whipped Cream', 30, 'Drinks', 'Add Ons', 1, 1);
 
 -- --------------------------------------------------------
 
@@ -11303,7 +11295,17 @@ INSERT INTO `sessions` (`id`, `username`, `role`, `time_in`, `time_out`) VALUES
 (161, 'inventory', 'inventory_staff', '2026-12-02 14:28:53', '2026-12-02 14:29:21'),
 (162, 'inventory', 'inventory_staff', '2026-12-02 14:29:33', '2026-12-02 14:29:39'),
 (163, 'inventory', 'inventory_staff', '2026-12-02 14:32:12', '2026-12-02 14:32:22'),
-(164, 'manager', 'manager', '2026-12-02 14:34:58', '2026-12-02 14:36:52');
+(164, 'manager', 'manager', '2026-12-02 14:34:58', '2026-12-02 14:36:52'),
+(165, 'inventory', 'inventory_staff', '2026-12-02 14:45:35', '2026-12-02 14:50:48'),
+(166, 'admin', 'admin', '2026-12-02 14:56:46', '2026-12-02 14:56:52'),
+(167, 'inventory', 'inventory_staff', '2026-12-02 14:57:00', '2026-12-02 14:58:36'),
+(168, 'inventory', 'inventory_staff', '2026-12-02 15:01:10', '2026-12-02 15:01:34'),
+(169, 'manager', 'manager', '2026-12-02 15:02:07', '2026-12-02 15:04:48'),
+(170, 'admin', 'admin', '2026-12-02 15:04:58', '2026-12-02 15:05:05'),
+(171, 'inventory', 'inventory_staff', '2026-12-02 15:05:46', '2026-12-02 15:07:00'),
+(172, 'cashier', 'cashier', '2026-12-02 15:09:18', '2026-12-02 15:09:35'),
+(173, 'inventory', 'inventory_staff', '2026-12-02 15:09:45', '2026-12-02 15:10:25'),
+(174, 'admin', 'admin', '2026-12-02 15:10:46', '2026-12-02 15:11:07');
 
 -- --------------------------------------------------------
 
@@ -11404,7 +11406,7 @@ ALTER TABLE `orders`
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=165;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=175;
 
 --
 -- AUTO_INCREMENT for table `users`
