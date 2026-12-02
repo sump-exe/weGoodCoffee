@@ -72,7 +72,7 @@ if ($requestMethod === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#ff9800">
     <title>Login</title>
-    <link rel="stylesheet" href="styles.css?v=9">
+    <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
     <header class="site-header">

@@ -53,6 +53,12 @@ a:hover {
     background: var(--color-orange);
 }
 
+body .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
 .user-profile {
     display: flex;
     align-items: center;
@@ -543,9 +549,6 @@ body {
 }
 
 /* Admin interface */
-.admin-page .site-header {
-    position: relative;
-}
 .admin-page .site-header.navbar,
 .manager-page .site-header.navbar {
     padding-right: 32px;
