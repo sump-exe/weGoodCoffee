@@ -152,6 +152,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
         </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var editStockModalElement = document.getElementById('editStockModal');
+        if (editStockModalElement) {
+            document.body.appendChild(editStockModalElement);
+        }
+    </script>
     <?php if ($inventoryEditError !== '' && $inventoryEditId !== null): ?>
         <script>
             bootstrap.Modal.getOrCreateInstance(document.getElementById('editStockModal')).show();
