@@ -52,7 +52,7 @@ function pos_process_order(mysqli $conn): array
                     $conn->begin_transaction();
                     $transactionStarted = true;
 
-                    $menuStatement = $conn->prepare('SELECT price FROM menu_items WHERE id = ?');
+                    $menuStatement = $conn->prepare('SELECT price FROM menu_items WHERE id = ? AND availability = 1');
                     $pricedCart = [];
                     $subtotal = 0;
 
@@ -64,7 +64,7 @@ function pos_process_order(mysqli $conn): array
                         $menuResult->free();
 
                         if ($menuItem === null) {
-                            $error = 'One or more selected items no longer exist. Please review the order.';
+                            $error = 'One or more selected items are no longer available. Please review the order.';
                             break;
                         }
 

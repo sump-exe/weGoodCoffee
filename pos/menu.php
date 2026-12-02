@@ -10,7 +10,7 @@ function pos_load_menu(mysqli $conn): array
     $error = '';
 
     try {
-        $result = $conn->query('SELECT id, name, price, category, sub_category FROM menu_items ORDER BY category, sub_category, name, id');
+        $result = $conn->query('SELECT id, name, price, category, sub_category FROM menu_items WHERE availability = 1 ORDER BY category, sub_category, name, id');
         while ($item = $result->fetch_assoc()) {
             if (isset($categories[$item['category']])) {
                 $categories[$item['category']][$item['sub_category']][] = $item;

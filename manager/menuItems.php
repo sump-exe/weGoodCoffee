@@ -87,6 +87,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $price = filter_var($_POST['price'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
         $category = $_POST['category'] ?? '';
         $subCategory = $_POST['sub_category'] ?? '';
+        $availabilityInput = $_POST['availability'] ?? '0';
+        $availability = $availabilityInput === '1' ? 1 : 0;
 
         if (!is_string($nameInput) || trim($nameInput) === '' || strlen(trim($nameInput)) > 100) {
             $error = 'Enter a name of up to 100 characters.';
@@ -94,11 +96,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $error = 'Enter a valid price in PHP.';
         } elseif (!is_string($category) || !is_string($subCategory) || !isset($subCategories[$category]) || !in_array($subCategory, $subCategories[$category], true)) {
             $error = 'Choose a valid category and subcategory.';
+        } elseif (!is_string($availabilityInput) || !in_array($availabilityInput, ['0', '1'], true)) {
+            $error = 'Choose whether this menu item is available.';
         } else {
             try {
                 $name = trim($nameInput);
-                $statement = $conn->prepare('UPDATE menu_items SET name = ?, price = ?, category = ?, sub_category = ? WHERE id = ?');
-                $statement->bind_param('sissi', $name, $price, $category, $subCategory, $itemId);
+                $statement = $conn->prepare('UPDATE menu_items SET name = ?, price = ?, category = ?, sub_category = ?, availability = ? WHERE id = ?');
+                $statement->bind_param('sissii', $name, $price, $category, $subCategory, $availability, $itemId);
                 $statement->execute();
                 $statement->close();
                 header('Location: menuItems.php?status=updated');
@@ -134,7 +138,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 try {
-    $result = $conn->query('SELECT id, name, price, category, sub_category FROM menu_items ORDER BY category, sub_category, name, id');
+    $result = $conn->query('SELECT id, name, price, category, sub_category, availability FROM menu_items ORDER BY category, sub_category, name, id');
     while ($item = $result->fetch_assoc()) {
         if (isset($itemsByCategory[$item['category']])) {
             $itemsByCategory[$item['category']][] = $item;
@@ -352,6 +356,11 @@ $statusMessage = $status === 'updated'
                                             <?php endforeach; ?>
                                         <?php endforeach; ?>
                                     </select>
+                                </div>
+                                <div class="form-check mt-3">
+                                    <input type="hidden" name="availability" value="0">
+                                    <input class="form-check-input" id="availability-<?= (int) $item['id'] ?>" name="availability" type="checkbox" value="1" <?= (int) $item['availability'] === 1 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="availability-<?= (int) $item['id'] ?>">Available</label>
                                 </div>
                             </div>
                             <div class="modal-footer">
