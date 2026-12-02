@@ -11,7 +11,7 @@ $menuError = '';
 
 if ($menuInventoryId !== false && $menuInventoryId !== null) {
     try {
-        $inventoryStatement = $conn->prepare('SELECT name, quantity FROM inventory WHERE id = ?');
+        $inventoryStatement = $conn->prepare('SELECT name, quantity, low_stock FROM inventory WHERE id = ?');
         $inventoryStatement->bind_param('i', $menuInventoryId);
         $inventoryStatement->execute();
         $inventoryResult = $inventoryStatement->get_result();
@@ -115,6 +115,9 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
     $editQuantity = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
         ? $inventoryEditQuantity
         : (string) $selectedInventory['quantity'];
+    $editLowStock = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
+        ? $inventoryEditLowStock
+        : (int) $selectedInventory['low_stock'] === 1;
     ?>
     <div class="modal fade" id="editStockModal" tabindex="-1" aria-labelledby="editStockModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -136,6 +139,11 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
                     <div class="mb-3">
                         <label class="form-label" for="editStockQuantity">Quantity</label>
                         <input class="form-control" id="editStockQuantity" name="quantity" type="number" min="0" max="2147483647" step="1" value="<?= htmlspecialchars($editQuantity, ENT_QUOTES, 'UTF-8') ?>" required>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input type="hidden" name="low_stock" value="0">
+                        <input class="form-check-input" id="editStockLowStock" name="low_stock" type="checkbox" value="1"<?= $editLowStock ? ' checked' : '' ?>>
+                        <label class="form-check-label" for="editStockLowStock">Mark as low stock</label>
                     </div>
                     <fieldset>
                         <legend class="form-label">Associated ingredients</legend>

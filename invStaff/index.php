@@ -6,6 +6,7 @@ $inventoryEditError = '';
 $inventoryEditId = null;
 $inventoryEditName = '';
 $inventoryEditQuantity = '';
+$inventoryEditLowStock = false;
 $submittedMenuItemIds = [];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'edit_inventory') {
@@ -17,6 +18,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     $inventoryEditQuantityInput = $_POST['quantity'] ?? null;
     $inventoryEditQuantity = is_scalar($inventoryEditQuantityInput) ? (string) $inventoryEditQuantityInput : '';
     $quantity = filter_var($inventoryEditQuantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
+    $lowStockInput = $_POST['low_stock'] ?? '0';
+    if (!is_string($lowStockInput) || !in_array($lowStockInput, ['0', '1'], true)) {
+        $inventoryEditError = 'Choose a valid low-stock setting.';
+    } else {
+        $inventoryEditLowStock = $lowStockInput === '1';
+    }
     $menuItemIdsInput = $_POST['menu_item_ids'] ?? [];
 
     if ($inventoryEditId === false || $inventoryEditId === null) {
@@ -74,8 +81,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 $conn->begin_transaction();
                 $transactionStarted = true;
 
-                $updateStatement = $conn->prepare('UPDATE inventory SET name = ?, quantity = ? WHERE id = ?');
-                $updateStatement->bind_param('sii', $inventoryEditName, $quantity, $inventoryEditId);
+                $lowStockValue = $inventoryEditLowStock ? 1 : 0;
+                $updateStatement = $conn->prepare('UPDATE inventory SET name = ?, quantity = ?, low_stock = ? WHERE id = ?');
+                $updateStatement->bind_param('siii', $inventoryEditName, $quantity, $lowStockValue, $inventoryEditId);
                 $updateStatement->execute();
                 $updateStatement->close();
 
