@@ -683,6 +683,7 @@ body {
     min-width: 54px;
     padding: 4px 9px;
     border: 0;
+    border-radius: 6px;
     text-align: center;
 }
 .admin-page .role-badge-admin {
@@ -1724,6 +1725,14 @@ body {
 .logout-confirm-actions button:focus-visible {
     outline: 3px solid #ffe136;
     outline-offset: 2px;
+}
+
+.admin-page button,
+.admin-page .btn,
+.admin-page .admin-add-button,
+.admin-page .admin-edit-button,
+.admin-page .admin-delete-button {
+    border-radius: 6px;
 }
 
 @media (max-width: 767.98px) {
