@@ -69,6 +69,7 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
             <div class="alert alert-success" role="status">Stock item updated successfully.</div>
         <?php endif; ?>
         <p class="mb-3">For <strong><?= htmlspecialchars($menuInventoryName, ENT_QUOTES, 'UTF-8') ?></strong></p>
+        <p class="inventory-mobile-quantity mb-3"><strong>Stock quantity:</strong> <?= htmlspecialchars((string) $selectedInventory['quantity'], ENT_QUOTES, 'UTF-8') ?></p>
         <div class="admin-table-wrap">
             <table class="table admin-table table-hover align-middle mb-0">
                 <thead>

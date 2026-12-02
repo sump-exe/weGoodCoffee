@@ -54,7 +54,7 @@ try {
                 <thead>
                     <tr>
                         <th scope="col">Name</th>
-                        <th scope="col">Quantity</th>
+                        <th scope="col" class="inventory-quantity-column">Quantity</th>
                         <th scope="col"><span class="visually-hidden">Selection</span></th>
                     </tr>
                 </thead>
@@ -72,7 +72,7 @@ try {
                         <?php foreach ($inventoryItems as $inventoryItem): ?>
                             <tr>
                                 <td><?= htmlspecialchars($inventoryItem['name'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars((string) $inventoryItem['quantity'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="inventory-quantity-column"><?= htmlspecialchars((string) $inventoryItem['quantity'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="text-end">
                                     <a class="inventory-select-button" href="?inventory_id=<?= (int) $inventoryItem['id'] ?>">Select</a>
                                 </td>

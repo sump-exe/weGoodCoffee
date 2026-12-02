@@ -1464,6 +1464,9 @@ body {
 .inventory-page .admin-content .text-muted {
     color: #9a8a80 !important;
 }
+.inventory-mobile-quantity {
+    display: none;
+}
 .inventory-page .inventory-menu-item-category {
     display: block;
     margin-top: 2px;
@@ -1738,5 +1741,13 @@ body {
 @media (max-width: 767.98px) {
     .inventory-page .admin-stage {
         padding-bottom: 140px;
+    }
+
+    .inventory-page .inventory-quantity-column {
+        display: none;
+    }
+
+    .inventory-page .inventory-mobile-quantity {
+        display: block;
     }
 }
