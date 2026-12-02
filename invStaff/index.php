@@ -110,7 +110,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=18">
+    <link rel="stylesheet" href="../styles.css?v=20">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Inventory Staff | WeGoodCoffee</title>
 </head>
@@ -137,7 +137,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 <div class="col-lg-8">
                     <?php require __DIR__ . '/inventoryList.php'; ?>
                 </div>
-                <div class="col-lg-4">
+                <div class="col-lg-4 mobile-bottom-drawer" id="aboutIngredientDrawer">
                     <?php require __DIR__ . '/menuItemList.php'; ?>
                 </div>
             </div>
@@ -149,6 +149,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
             bootstrap.Modal.getOrCreateInstance(document.getElementById('editStockModal')).show();
         </script>
     <?php endif; ?>
+    <script>
+        var aboutIngredientDrawer = document.getElementById('aboutIngredientDrawer');
+        var aboutIngredientToggle = document.getElementById('aboutIngredientToggle');
+
+        aboutIngredientToggle.addEventListener('click', function () {
+            var isExpanded = aboutIngredientDrawer.classList.toggle('is-expanded');
+            aboutIngredientToggle.setAttribute('aria-expanded', String(isExpanded));
+        });
+    </script>
     <script src="<?= htmlspecialchars(app_base_path() . '/logout-confirm.js', ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script
         src="<?= htmlspecialchars(app_base_path() . '/session.js', ENT_QUOTES, 'UTF-8') ?>"

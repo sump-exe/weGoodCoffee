@@ -1150,7 +1150,7 @@ body {
     min-height: 280px;
     padding: 22px 20px 20px;
 }
-.pos-order-toggle {
+.mobile-bottom-toggle {
     display: none;
 }
 .pos-page .pos-cart h2 {
@@ -1211,7 +1211,7 @@ body {
         padding-bottom: 140px;
     }
 
-    .pos-order-drawer {
+    .mobile-bottom-drawer {
         position: fixed;
         right: 0;
         bottom: 0;
@@ -1225,7 +1225,7 @@ body {
         padding-bottom: calc(12px + env(safe-area-inset-bottom));
     }
 
-    .pos-order-toggle {
+    .mobile-bottom-toggle {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1243,18 +1243,25 @@ body {
         text-align: left;
     }
 
-    .pos-order-toggle:focus-visible {
+    .mobile-bottom-toggle:focus-visible {
         outline: 2px solid #ffe136;
         outline-offset: 2px;
     }
 
-    .pos-order-summary {
+    .pos-order-summary,
+    .inventory-about-summary {
         color: #d3bd96;
         font-size: 13px;
         white-space: nowrap;
     }
 
-    .pos-order-drawer .pos-cart {
+    .inventory-about-summary {
+        max-width: 55%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mobile-bottom-drawer .mobile-bottom-panel {
         min-height: 0;
         max-height: 0;
         margin: 0;
@@ -1266,7 +1273,7 @@ body {
         transition: max-height 180ms ease, opacity 180ms ease, transform 180ms ease, padding 180ms ease, margin 180ms ease, visibility 0s linear 180ms;
     }
 
-    .pos-order-drawer.is-expanded .pos-cart {
+    .mobile-bottom-drawer.is-expanded .mobile-bottom-panel {
         max-height: calc(100vh - 130px);
         max-height: calc(100dvh - 130px);
         margin-bottom: 8px;
@@ -1280,7 +1287,7 @@ body {
 }
 
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
-    .pos-order-drawer .pos-cart {
+    .mobile-bottom-drawer .mobile-bottom-panel {
         transition-delay: 0s;
     }
 }
@@ -1355,6 +1362,9 @@ body {
 }
 .inventory-tools input::placeholder {
     color: #aaa09b;
+}
+.inventory-tools .inventory-add-button {
+    border-radius: 6px;
 }
 .inventory-add-button {
     min-height: 42px;
@@ -1546,10 +1556,14 @@ body {
     }
     .inventory-tools {
         width: 100%;
+        flex-direction: column;
     }
     .inventory-tools input {
         flex: 1;
         width: auto;
+    }
+    .inventory-tools .inventory-add-button {
+        width: 100%;
     }
 }
 
@@ -1710,4 +1724,10 @@ body {
 .logout-confirm-actions button:focus-visible {
     outline: 3px solid #ffe136;
     outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+    .inventory-page .admin-stage {
+        padding-bottom: 140px;
+    }
 }

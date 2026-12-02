@@ -138,8 +138,8 @@ function pos_process_order(mysqli $conn): array
 function pos_render_current_order(): void
 {
 ?>
-<aside class="col-12 col-xl-3 pos-order-drawer" aria-labelledby="cartHeading">
-    <section class="pos-panel pos-cart" id="cartPanel">
+<aside class="col-12 col-xl-3 pos-order-drawer mobile-bottom-drawer" aria-labelledby="cartHeading">
+    <section class="pos-panel pos-cart mobile-bottom-panel" id="cartPanel">
         <h2 class="h4 mb-3" id="cartHeading">Current Order</h2>
         <div class="pos-cart-list" id="cartItems" aria-live="polite">
             <p class="text-muted mb-0" id="emptyCart">No items added yet.</p>
@@ -159,7 +159,7 @@ function pos_render_current_order(): void
         </form>
         <button class="btn btn-outline-secondary w-100 mt-2" type="button" id="clearCartButton" disabled>Clear Order</button>
     </section>
-    <button class="pos-order-toggle" type="button" id="orderToggle" aria-expanded="false" aria-controls="cartPanel">
+    <button class="pos-order-toggle mobile-bottom-toggle" type="button" id="orderToggle" aria-expanded="false" aria-controls="cartPanel">
         <strong>Current Order</strong>
         <span class="pos-order-summary">
             <span id="cartItemCount" aria-live="polite" aria-atomic="true">0 items</span>

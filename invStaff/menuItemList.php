@@ -53,7 +53,7 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
     }
 }
 ?>
-<section class="admin-content" aria-labelledby="menu-item-list-title">
+<section class="admin-content mobile-bottom-panel" id="aboutIngredientPanel" aria-labelledby="menu-item-list-title">
     <div class="menu-items-heading">
         <h2 class="h3" id="menu-item-list-title">About Ingredient</h2>
         <?php if ($menuInventoryName !== ''): ?>
@@ -96,6 +96,10 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
         </div>
     <?php endif; ?>
 </section>
+<button class="mobile-bottom-toggle inventory-about-toggle" type="button" id="aboutIngredientToggle" aria-expanded="false" aria-controls="aboutIngredientPanel">
+    <strong>About Ingredient</strong>
+    <span class="inventory-about-summary"><?= $menuInventoryName !== '' ? htmlspecialchars($menuInventoryName, ENT_QUOTES, 'UTF-8') : 'Select a stock item' ?></span>
+</button>
 
 <?php if ($menuInventoryName !== ''): ?>
     <?php
