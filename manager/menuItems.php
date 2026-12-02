@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../_session.php';
 app_require_role('manager');
 require_once __DIR__ . '/../_conn.php';
+require_once __DIR__ . '/../_menu_availability.php';
 
 $subCategories = [
     'Drinks' => [
@@ -88,7 +89,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $category = $_POST['category'] ?? '';
         $subCategory = $_POST['sub_category'] ?? '';
         $availabilityInput = $_POST['availability'] ?? '0';
-        $availability = $availabilityInput === '1' ? 1 : 0;
+        $managerAvailability = $availabilityInput === '1' ? 1 : 0;
 
         if (!is_string($nameInput) || trim($nameInput) === '' || strlen(trim($nameInput)) > 100) {
             $error = 'Enter a name of up to 100 characters.';
@@ -99,15 +100,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         } elseif (!is_string($availabilityInput) || !in_array($availabilityInput, ['0', '1'], true)) {
             $error = 'Choose whether this menu item is available.';
         } else {
+            $transactionStarted = false;
             try {
+                $conn->begin_transaction();
+                $transactionStarted = true;
                 $name = trim($nameInput);
-                $statement = $conn->prepare('UPDATE menu_items SET name = ?, price = ?, category = ?, sub_category = ?, availability = ? WHERE id = ?');
-                $statement->bind_param('sissii', $name, $price, $category, $subCategory, $availability, $itemId);
+                $statement = $conn->prepare('UPDATE menu_items SET name = ?, price = ?, category = ?, sub_category = ?, manager_availability = ? WHERE id = ?');
+                $statement->bind_param('sissii', $name, $price, $category, $subCategory, $managerAvailability, $itemId);
                 $statement->execute();
                 $statement->close();
+                sync_menu_item_availability($conn);
+                $conn->commit();
+                $transactionStarted = false;
                 header('Location: menuItems.php?status=updated');
                 exit;
             } catch (mysqli_sql_exception $exception) {
+                if ($transactionStarted) {
+                    $conn->rollback();
+                }
                 error_log($exception->getMessage());
                 $error = 'Unable to update this menu item. Please try again.';
             }
@@ -138,7 +148,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 try {
-    $result = $conn->query('SELECT id, name, price, category, sub_category, availability FROM menu_items ORDER BY category, sub_category, name, id');
+    $result = $conn->query('SELECT id, name, price, category, sub_category, availability, manager_availability FROM menu_items ORDER BY category, sub_category, name, id');
     while ($item = $result->fetch_assoc()) {
         if (isset($itemsByCategory[$item['category']])) {
             $itemsByCategory[$item['category']][] = $item;
@@ -374,8 +384,9 @@ $statusMessage = $status === 'updated'
                                 </div>
                                 <div class="form-check mt-3">
                                     <input type="hidden" name="availability" value="0">
-                                    <input class="form-check-input" id="availability-<?= (int) $item['id'] ?>" name="availability" type="checkbox" value="1" <?= (int) $item['availability'] === 1 ? 'checked' : '' ?>>
+                                    <input class="form-check-input" id="availability-<?= (int) $item['id'] ?>" name="availability" type="checkbox" value="1" <?= (int) $item['manager_availability'] === 1 ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="availability-<?= (int) $item['id'] ?>">Available</label>
+                                    <div class="form-text">Zero stock in any linked ingredient will still make this item unavailable on POS.</div>
                                 </div>
                             </div>
                             <div class="modal-footer">

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../_session.php';
 app_require_role('inventory_staff');
+require_once __DIR__ . '/../_menu_availability.php';
 
 $inventoryEditError = '';
 $inventoryEditId = null;
@@ -99,6 +100,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 }
                 $insertLink->close();
 
+                sync_menu_item_availability($conn);
                 $conn->commit();
                 header('Location: index.php?inventory_id=' . $inventoryEditId . '&status=updated');
                 exit;

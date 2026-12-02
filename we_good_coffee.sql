@@ -129,6 +129,7 @@ CREATE TABLE `menu_items` (
   `price` int(11) NOT NULL,
   `category` enum('Drinks','Food') NOT NULL,
   `sub_category` enum('Coffee','Milk-Based Beverages','Matcha Series','Ice-Blended / Frappe','Hot Drinks','Fruit Sodas','Refreshers','Add Ons','Rice Bowl','Pasta','Sandwiches','Dessert','Snacks') NOT NULL,
+  `manager_availability` tinyint(1) NOT NULL DEFAULT 1,
   `availability` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -225,6 +226,14 @@ INSERT INTO `menu_items` (`id`, `name`, `price`, `category`, `sub_category`, `av
 (86, 'Extra Syrup', 20, 'Drinks', 'Add Ons', 1),
 (87, 'Extra Sauce', 20, 'Drinks', 'Add Ons', 1),
 (88, 'Whipped Cream', 30, 'Drinks', 'Add Ons', 1);
+
+UPDATE `menu_items` SET `manager_availability` = `availability`;
+UPDATE `menu_items` SET `availability` = `manager_availability`;
+UPDATE `menu_items`
+INNER JOIN `inv_items` ON `inv_items`.`menu_item_id` = `menu_items`.`id`
+INNER JOIN `inventory` ON `inventory`.`id` = `inv_items`.`inventory_id`
+SET `menu_items`.`availability` = 0
+WHERE `inventory`.`quantity` = 0;
 
 -- --------------------------------------------------------
 
