@@ -1131,6 +1131,143 @@ body {
     margin-top: 8px;
 }
 
+.receipt-page {
+    display: flex;
+    min-height: 100vh;
+    justify-content: center;
+    padding: 28px 16px;
+    background: #f3eee9;
+}
+.receipt-shell {
+    width: 100%;
+    max-width: 440px;
+}
+.receipt-card {
+    padding: 28px 24px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgb(20 11 8 / 16%);
+    color: #35231f;
+}
+.receipt-header {
+    margin-bottom: 20px;
+    text-align: center;
+}
+.receipt-logo {
+    display: block;
+    width: 140px;
+    max-height: 80px;
+    margin: 0 auto 14px;
+    object-fit: contain;
+}
+.receipt-header h1 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+}
+.receipt-header p {
+    margin: 0 0 4px;
+    font-weight: 700;
+}
+.receipt-header time {
+    color: #76675f;
+    font-size: 13px;
+}
+.receipt-items {
+    width: 100%;
+    border-collapse: collapse;
+    color: inherit;
+    font-size: 13px;
+}
+.receipt-items th,
+.receipt-items td {
+    padding: 8px 4px;
+    border-bottom: 1px solid #eee7e2;
+    text-align: right;
+    vertical-align: top;
+}
+.receipt-items th:first-child,
+.receipt-items td:first-child {
+    width: 42%;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.receipt-items th {
+    font-size: 11px;
+    text-transform: uppercase;
+}
+.receipt-totals {
+    margin: 14px 0 0;
+    font-size: 14px;
+}
+.receipt-totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 6px;
+}
+.receipt-totals dt,
+.receipt-totals dd {
+    margin: 0;
+}
+.receipt-totals .receipt-grand-total {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid #35231f;
+    font-size: 17px;
+    font-weight: 800;
+}
+.receipt-thanks {
+    margin: 20px 0 0;
+    color: #76675f;
+    font-size: 13px;
+    text-align: center;
+}
+.receipt-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+@media print {
+    @page {
+        margin: 8mm;
+    }
+
+    .receipt-page {
+        display: block;
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    .receipt-shell,
+    .receipt-card {
+        width: 72mm;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+        box-shadow: none;
+        color: #000;
+    }
+
+    .receipt-actions {
+        display: none;
+    }
+
+    .receipt-logo {
+        width: 38mm;
+    }
+
+    .receipt-items {
+        font-size: 9pt;
+    }
+}
+
 /* Point of sale interface */
 .pos-page-body .site-header {
     border-bottom: 1px solid #a4582f;

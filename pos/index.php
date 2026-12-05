@@ -14,7 +14,7 @@ $menuState = pos_load_menu($conn);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=21">
+    <link rel="stylesheet" href="../styles.css?v=22">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Point of Sale | WeGoodCoffee</title>
 </head>
@@ -39,8 +39,12 @@ $menuState = pos_load_menu($conn);
             </div>
 
             <?php if ($orderState['orderId'] !== false && $orderState['orderId'] !== null): ?>
-                <div class="alert alert-success" role="status" data-auto-dismiss>Order #<?= (int) $orderState['orderId'] ?> saved successfully.</div>
+                <div class="alert alert-success" role="status" data-auto-dismiss>
+                    Order #<?= (int) $orderState['orderId'] ?> saved successfully.
+                    <a href="receipt.php?order=<?= (int) $orderState['orderId'] ?>" target="_blank" rel="noopener">Open receipt</a>
+                </div>
             <?php endif; ?>
+            <div class="alert alert-success" id="orderStatus" role="status" hidden></div>
             <?php foreach ([$orderState['error'], $menuState['error']] as $error): ?>
                 <?php if ($error !== ''): ?>
                     <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
@@ -83,12 +87,16 @@ $menuState = pos_load_menu($conn);
         var cartInput = document.getElementById('cartInput');
         var deliveryCheckbox = document.getElementById('deliveryCheckbox');
         var deliveryInput = document.getElementById('deliveryInput');
+        var checkoutForm = document.getElementById('checkoutForm');
+        var openReceiptTabInput = document.getElementById('openReceiptTabInput');
         var checkoutButton = document.getElementById('checkoutButton');
         var clearCartButton = document.getElementById('clearCartButton');
         var orderDrawer = document.querySelector('.pos-order-drawer');
         var orderToggle = document.getElementById('orderToggle');
         var cartItemCount = document.getElementById('cartItemCount');
         var cartTotalPreview = document.getElementById('cartTotalPreview');
+        var receiptWindow = null;
+        var receiptWindowName = '';
 
         orderToggle.addEventListener('click', function () {
             var isExpanded = orderDrawer.classList.toggle('is-expanded');
@@ -222,7 +230,32 @@ $menuState = pos_load_menu($conn);
             renderCart();
         });
 
-        document.getElementById('checkoutForm').addEventListener('submit', function (event) {
+        window.addEventListener('message', function (event) {
+            if (
+                event.origin !== window.location.origin
+                || event.source !== receiptWindow
+                || !event.data
+                || event.data.type !== 'pos-order-saved'
+                || !Number.isSafeInteger(event.data.orderId)
+                || event.data.orderId < 1
+            ) {
+                return;
+            }
+
+            receiptWindow = null;
+            cart.clear();
+            deliveryCheckbox.checked = false;
+            renderCart();
+
+            var orderStatus = document.getElementById('orderStatus');
+            orderStatus.textContent = 'Order #' + event.data.orderId + ' saved successfully.';
+            orderStatus.hidden = false;
+            window.setTimeout(function () {
+                orderStatus.hidden = true;
+            }, 5000);
+        });
+
+        checkoutForm.addEventListener('submit', function (event) {
             if (cart.size === 0) {
                 event.preventDefault();
                 return;
@@ -230,6 +263,16 @@ $menuState = pos_load_menu($conn);
             cartInput.value = JSON.stringify(Array.from(cart, function (entry) {
                 return { id: entry[0], quantity: entry[1] };
             }));
+
+            receiptWindowName = 'weGoodCoffeeReceipt' + Date.now();
+            receiptWindow = window.open('about:blank', receiptWindowName);
+            if (receiptWindow) {
+                checkoutForm.target = receiptWindowName;
+                openReceiptTabInput.value = '1';
+            } else {
+                checkoutForm.removeAttribute('target');
+                openReceiptTabInput.value = '0';
+            }
         });
 
         renderCart();

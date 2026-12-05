@@ -4,11 +4,13 @@ if (!defined('POS_PAGE')) {
     exit;
 }
 
+const POS_DELIVERY_FEE = 10;
+
 function pos_process_order(mysqli $conn): array
 {
     $error = '';
     $submittedCart = [];
-    $deliveryFee = 10;
+    $deliveryFee = POS_DELIVERY_FEE;
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $cartInput = $_POST['cart'] ?? '';
@@ -103,6 +105,15 @@ function pos_process_order(mysqli $conn): array
                         $itemStatement->close();
 
                         $conn->commit();
+                        if (($_POST['open_receipt_tab'] ?? '') === '1') {
+                            if (!isset($_SESSION['pos_receipt_notifications']) || !is_array($_SESSION['pos_receipt_notifications'])) {
+                                $_SESSION['pos_receipt_notifications'] = [];
+                            }
+                            $_SESSION['pos_receipt_notifications'][(string) $orderId] = true;
+                            header('Location: receipt.php?order=' . (int) $orderId);
+                            exit;
+                        }
+
                         header('Location: index.php?order=' . (int) $orderId);
                         exit;
                     }
@@ -135,6 +146,51 @@ function pos_process_order(mysqli $conn): array
     ];
 }
 
+function pos_load_receipt(mysqli $conn, int $orderId): ?array
+{
+    $statement = $conn->prepare(
+        'SELECT o.id, o.order_date, o.delivery, o.total_price, oi.quantity, oi.unit_price, mi.name
+        FROM orders o
+        INNER JOIN order_items oi ON oi.order_id = o.id
+        INNER JOIN menu_items mi ON mi.id = oi.menu_item_id
+        WHERE o.id = ?
+        ORDER BY mi.name'
+    );
+    $statement->bind_param('i', $orderId);
+    $statement->execute();
+    $result = $statement->get_result();
+    $receipt = null;
+
+    while ($row = $result->fetch_assoc()) {
+        if ($receipt === null) {
+            $receipt = [
+                'id' => (int) $row['id'],
+                'order_date' => $row['order_date'],
+                'delivery' => (int) $row['delivery'] === 1,
+                'delivery_fee' => (int) $row['delivery'] === 1 ? POS_DELIVERY_FEE : 0,
+                'total_price' => (int) $row['total_price'],
+                'subtotal' => 0,
+                'items' => [],
+            ];
+        }
+
+        $quantity = (int) $row['quantity'];
+        $unitPrice = (int) $row['unit_price'];
+        $lineTotal = $quantity * $unitPrice;
+        $receipt['subtotal'] += $lineTotal;
+        $receipt['items'][] = [
+            'name' => $row['name'],
+            'quantity' => $quantity,
+            'unit_price' => $unitPrice,
+            'line_total' => $lineTotal,
+        ];
+    }
+
+    $statement->close();
+
+    return $receipt;
+}
+
 function pos_render_current_order(): void
 {
 ?>
@@ -155,6 +211,7 @@ function pos_render_current_order(): void
         <form method="post" id="checkoutForm" class="mt-3">
             <input type="hidden" name="cart" id="cartInput" value="">
             <input type="hidden" name="delivery" id="deliveryInput" value="0">
+            <input type="hidden" name="open_receipt_tab" id="openReceiptTabInput" value="0">
             <button class="btn admin-add-button w-100" type="submit" id="checkoutButton" disabled>Place Order</button>
         </form>
         <button class="btn btn-outline-secondary w-100 mt-2" type="button" id="clearCartButton" disabled>Clear Order</button>
