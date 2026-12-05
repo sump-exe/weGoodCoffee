@@ -116,7 +116,16 @@ if ($requestMethod === 'POST') {
                 <div class="password-label">
                     <label for="password">Password</label>
                 </div>
-                <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <div class="password-input-wrap">
+                    <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                    <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path class="password-eye-slash" d="M4 4l16 16"></path>
+                        </svg>
+                    </button>
+                </div>
 
                 <button type="submit">Log in</button>
             </form>
@@ -124,9 +133,25 @@ if ($requestMethod === 'POST') {
     </main>
     <script>
         document.addEventListener('click', function (event) {
-            var button = event.target.closest('[data-dismiss-alert]');
-            if (button) {
-                button.closest('.alert').remove();
+            var target = event.target;
+            if (!(target instanceof Element)) {
+                return;
+            }
+
+            var dismissButton = target.closest('[data-dismiss-alert]');
+            if (dismissButton) {
+                dismissButton.closest('.alert').remove();
+                return;
+            }
+
+            var passwordToggle = target.closest('.password-toggle');
+            if (passwordToggle) {
+                var passwordInput = document.getElementById('password');
+                var showPassword = passwordInput.type === 'password';
+                passwordInput.type = showPassword ? 'text' : 'password';
+                passwordToggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+                passwordToggle.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+                passwordToggle.classList.toggle('is-visible', showPassword);
             }
         });
     </script>

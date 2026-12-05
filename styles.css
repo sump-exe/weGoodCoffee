@@ -225,7 +225,59 @@ h1 {
     font-size: 12px;
 }
 
-.login-form button {
+.password-input-wrap {
+    position: relative;
+    margin-bottom: 14px;
+}
+
+.login-form .password-input-wrap input {
+    margin-bottom: 0;
+    padding-right: 42px;
+}
+
+.login-form .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    min-height: 0;
+    margin: 0;
+    padding: 6px;
+    transform: translateY(-50%);
+    place-items: center;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #74655e;
+    cursor: pointer;
+}
+
+.login-form .password-toggle:hover {
+    background: transparent;
+    color: var(--color-ink);
+}
+
+.password-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.password-toggle .password-eye-slash {
+    display: none;
+}
+
+.password-toggle.is-visible .password-eye-slash {
+    display: block;
+}
+
+.login-form > button[type="submit"] {
     min-height: 44px;
     margin-top: 1px;
     border: 0;
@@ -239,11 +291,11 @@ h1 {
     transition: background-color 160ms ease, transform 160ms ease;
 }
 
-.login-form button:hover {
+.login-form > button[type="submit"]:hover {
     background: #bd431b;
 }
 
-.login-form button:active {
+.login-form > button[type="submit"]:active {
     transform: translateY(1px);
 }
 
@@ -519,7 +571,7 @@ body {
 .password-label label {
     margin-bottom: 6px;
 }
-.login-form button {
+.login-form > button[type="submit"] {
     min-height: 43px;
     margin-top: 2px;
     border-radius: 999px;
@@ -527,7 +579,7 @@ body {
     font-size: 14px;
     font-weight: 800;
 }
-.login-form button:hover {
+.login-form > button[type="submit"]:hover {
     background: #a9572d;
 }
 
