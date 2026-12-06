@@ -20,30 +20,24 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
 
         if ($selectedInventory !== null) {
             $menuInventoryName = $selectedInventory['name'];
-            $allMenuItemResult = $conn->query(
-                'SELECT id, name, category, sub_category
+            $allMenuItemStatement = $conn->prepare(
+                'SELECT menu_items.id, menu_items.name, menu_items.category, menu_items.sub_category, inv_items.ratio
                 FROM menu_items
-                ORDER BY category, sub_category, name, id'
+                LEFT JOIN inv_items
+                    ON inv_items.menu_item_id = menu_items.id
+                    AND inv_items.inventory_id = ?
+                ORDER BY menu_items.category, menu_items.sub_category, menu_items.name, menu_items.id'
             );
+            $allMenuItemStatement->bind_param('i', $menuInventoryId);
+            $allMenuItemStatement->execute();
+            $allMenuItemResult = $allMenuItemStatement->get_result();
             while ($menuItem = $allMenuItemResult->fetch_assoc()) {
                 $allMenuItems[] = $menuItem;
+                if ($menuItem['ratio'] !== null) {
+                    $menuItems[] = $menuItem;
+                }
             }
-            $allMenuItemResult->free();
-
-            $menuStatement = $conn->prepare(
-                'SELECT menu_items.id, menu_items.name, menu_items.category, menu_items.sub_category
-                FROM inv_items
-                INNER JOIN menu_items ON menu_items.id = inv_items.menu_item_id
-                WHERE inv_items.inventory_id = ?
-                ORDER BY menu_items.name, menu_items.id'
-            );
-            $menuStatement->bind_param('i', $menuInventoryId);
-            $menuStatement->execute();
-            $menuResult = $menuStatement->get_result();
-            while ($menuItem = $menuResult->fetch_assoc()) {
-                $menuItems[] = $menuItem;
-            }
-            $menuStatement->close();
+            $allMenuItemStatement->close();
         } else {
             $menuInventoryId = null;
         }
@@ -110,6 +104,16 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
     $selectedMenuItemIds = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
         ? $submittedMenuItemIds
         : $linkedMenuItemIds;
+    $selectedMenuItems = [];
+    $unselectedMenuItems = [];
+    foreach ($allMenuItems as $menuItem) {
+        if (in_array((int) $menuItem['id'], $selectedMenuItemIds, true)) {
+            $selectedMenuItems[] = $menuItem;
+        } else {
+            $unselectedMenuItems[] = $menuItem;
+        }
+    }
+    $allMenuItems = array_merge($selectedMenuItems, $unselectedMenuItems);
     $editName = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
         ? $inventoryEditName
         : $menuInventoryName;
@@ -164,10 +168,23 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
                         <div class="inventory-menu-options" id="menuItemOptions">
                             <?php foreach ($allMenuItems as $menuItem): ?>
                                 <?php $menuItemId = (int) $menuItem['id']; ?>
-                                <label class="inventory-menu-option" for="stockMenuItem<?= $menuItemId ?>">
-                                    <input id="stockMenuItem<?= $menuItemId ?>" name="menu_item_ids[]" type="checkbox" value="<?= $menuItemId ?>"<?= in_array($menuItemId, $selectedMenuItemIds, true) ? ' checked' : '' ?>>
-                                    <span><?= htmlspecialchars($menuItem['name'], ENT_QUOTES, 'UTF-8') ?><small><?= htmlspecialchars($menuItem['category'] . ' · ' . $menuItem['sub_category'], ENT_QUOTES, 'UTF-8') ?></small></span>
-                                </label>
+                                <?php
+                                $menuItemSelected = in_array($menuItemId, $selectedMenuItemIds, true);
+                                $editRatio = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId && $menuItemSelected
+                                    ? (string) ($submittedRatios[$menuItemId] ?? '')
+                                    : (string) ($menuItem['ratio'] ?? 1);
+                                ?>
+                                <div class="inventory-menu-option" data-menu-item-option>
+                                    <input id="stockMenuItem<?= $menuItemId ?>" name="menu_item_ids[]" type="checkbox" value="<?= $menuItemId ?>"<?= $menuItemSelected ? ' checked' : '' ?>>
+                                    <div class="inventory-menu-option-details">
+                                        <label for="stockMenuItem<?= $menuItemId ?>"><?= htmlspecialchars($menuItem['name'], ENT_QUOTES, 'UTF-8') ?></label>
+                                        <small><?= htmlspecialchars($menuItem['category'] . ' · ' . $menuItem['sub_category'], ENT_QUOTES, 'UTF-8') ?></small>
+                                    </div>
+                                    <div class="inventory-menu-ratio"<?= $menuItemSelected ? '' : ' hidden' ?>>
+                                        <label for="stockMenuItemRatio<?= $menuItemId ?>">Qty</label>
+                                        <input class="form-control form-control-sm" id="stockMenuItemRatio<?= $menuItemId ?>" name="ratios[<?= $menuItemId ?>]" type="number" min="1" max="2147483647" step="1" value="<?= htmlspecialchars($editRatio, ENT_QUOTES, 'UTF-8') ?>"<?= $menuItemSelected ? ' required' : ' disabled' ?>>
+                                    </div>
+                                </div>
                             <?php endforeach; ?>
                         </div>
                     </fieldset>
@@ -184,12 +201,24 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
         const menuItemOptions = document.getElementById('menuItemOptions');
         const menuItemSearchEmpty = document.getElementById('menuItemSearchEmpty');
 
+        menuItemOptions.querySelectorAll('[data-menu-item-option]').forEach(function (option) {
+            const checkbox = option.querySelector('input[type="checkbox"]');
+            const ratioGroup = option.querySelector('.inventory-menu-ratio');
+            const ratioInput = ratioGroup.querySelector('input[type="number"]');
+
+            checkbox.addEventListener('change', function () {
+                ratioGroup.hidden = !checkbox.checked;
+                ratioInput.disabled = !checkbox.checked;
+                ratioInput.required = checkbox.checked;
+            });
+        });
+
         menuItemSearch.addEventListener('input', function () {
             const query = this.value.trim().toLocaleLowerCase();
             let visibleOptions = 0;
 
             menuItemOptions.querySelectorAll('.inventory-menu-option').forEach(function (option) {
-                const matches = option.textContent.toLocaleLowerCase().includes(query);
+                const matches = option.querySelector('.inventory-menu-option-details').textContent.toLocaleLowerCase().includes(query);
                 option.hidden = !matches;
                 if (matches) {
                     visibleOptions++;

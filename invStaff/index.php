@@ -10,6 +10,7 @@ $inventoryEditQuantity = '';
 $inventoryEditUnitOfMeasurement = '';
 $inventoryEditLowStock = false;
 $submittedMenuItemIds = [];
+$submittedRatios = [];
 $allowedUnitOfMeasurements = ['g', 'mL', 'kg', 'L'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'edit_inventory') {
@@ -55,6 +56,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
         }
         $submittedMenuItemIds = array_values(array_unique($submittedMenuItemIds));
     }
+    $ratioInputs = $_POST['ratios'] ?? [];
+    if (!is_array($ratioInputs)) {
+        $inventoryEditError = 'Enter a valid Qty for each selected menu item.';
+    } else {
+        foreach ($submittedMenuItemIds as $menuItemId) {
+            $ratioInput = $ratioInputs[$menuItemId] ?? null;
+            $submittedRatios[$menuItemId] = is_scalar($ratioInput) ? (string) $ratioInput : '';
+            $ratio = filter_var($ratioInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+            if ($ratio === false || $ratio === null) {
+                $inventoryEditError = 'Enter a valid Qty for each selected menu item.';
+                continue;
+            }
+            $submittedRatios[$menuItemId] = $ratio;
+        }
+    }
 
     if ($inventoryEditError === '') {
         $transactionStarted = false;
@@ -99,9 +115,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 $deleteLinks->execute();
                 $deleteLinks->close();
 
-                $insertLink = $conn->prepare('INSERT INTO inv_items (inventory_id, menu_item_id) VALUES (?, ?)');
+                $insertLink = $conn->prepare('INSERT INTO inv_items (inventory_id, menu_item_id, ratio) VALUES (?, ?, ?)');
                 foreach ($submittedMenuItemIds as $menuItemId) {
-                    $insertLink->bind_param('ii', $inventoryEditId, $menuItemId);
+                    $ratio = $submittedRatios[$menuItemId];
+                    $insertLink->bind_param('iii', $inventoryEditId, $menuItemId, $ratio);
                     $insertLink->execute();
                 }
                 $insertLink->close();
