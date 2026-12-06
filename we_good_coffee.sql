@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 02, 2026 at 08:21 AM
+-- Generation Time: Dec 06, 2026 at 07:03 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -41,8 +41,8 @@ CREATE TABLE `inventory` (
 
 INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`, `low_stock`) VALUES
 (1, 'Tonkatsu', 'Meat', 20, 0),
-(2, 'Bacon', 'Meat', 20, 0),
-(3, 'Hungarian', 'Meat', 5, 1),
+(2, 'Bacon', 'Meat', 20, 1),
+(3, 'Hungarian', 'Meat', 0, 1),
 (4, 'Lasagna', 'Pasta', 20, 0),
 (5, 'Linguine', 'Pasta', 20, 0),
 (6, 'Penne', 'Pasta', 20, 0),
@@ -60,62 +60,63 @@ INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`, `low_stock`) VALU
 
 CREATE TABLE `inv_items` (
   `inventory_id` int(11) NOT NULL,
-  `menu_item_id` int(11) NOT NULL
+  `menu_item_id` int(11) NOT NULL,
+  `ratio` int(11) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `inv_items`
 --
 
-INSERT INTO `inv_items` (`inventory_id`, `menu_item_id`) VALUES
-(1, 6),
-(2, 14),
-(3, 2),
-(3, 18),
-(4, 15),
-(5, 14),
-(6, 13),
-(7, 2),
-(7, 10),
-(7, 18),
-(7, 24),
-(8, 1),
-(8, 4),
-(8, 7),
-(8, 8),
-(9, 1),
-(9, 7),
-(10, 1),
-(10, 3),
-(10, 4),
-(10, 5),
-(10, 6),
-(10, 7),
-(10, 8),
-(10, 9),
-(10, 10),
-(10, 13),
-(10, 20),
-(10, 21),
-(10, 23),
-(10, 24),
-(10, 25),
-(10, 26),
-(10, 27),
-(11, 1),
-(11, 3),
-(11, 4),
-(11, 5),
-(11, 6),
-(11, 7),
-(11, 13),
-(11, 14),
-(11, 15),
-(11, 23),
-(11, 24),
-(11, 25),
-(11, 26),
-(11, 27);
+INSERT INTO `inv_items` (`inventory_id`, `menu_item_id`, `ratio`) VALUES
+(1, 6, 120),
+(2, 14, 40),
+(3, 2, 80),
+(3, 18, 80),
+(4, 15, 250),
+(5, 14, 100),
+(6, 13, 100),
+(7, 2, 15),
+(7, 10, 15),
+(7, 18, 15),
+(7, 24, 15),
+(8, 1, 15),
+(8, 4, 15),
+(8, 7, 15),
+(8, 8, 15),
+(9, 1, 5),
+(9, 7, 5),
+(10, 1, 30),
+(10, 3, 30),
+(10, 4, 30),
+(10, 5, 30),
+(10, 6, 30),
+(10, 7, 30),
+(10, 8, 30),
+(10, 9, 30),
+(10, 10, 30),
+(10, 13, 30),
+(10, 20, 30),
+(10, 21, 30),
+(10, 23, 30),
+(10, 24, 30),
+(10, 25, 30),
+(10, 26, 30),
+(10, 27, 30),
+(11, 1, 3),
+(11, 3, 3),
+(11, 4, 3),
+(11, 5, 3),
+(11, 6, 3),
+(11, 7, 3),
+(11, 13, 3),
+(11, 14, 3),
+(11, 15, 3),
+(11, 23, 3),
+(11, 24, 3),
+(11, 25, 3),
+(11, 26, 3),
+(11, 27, 3);
 
 -- --------------------------------------------------------
 
@@ -138,33 +139,33 @@ CREATE TABLE `menu_items` (
 --
 
 INSERT INTO `menu_items` (`id`, `name`, `price`, `category`, `sub_category`, `manager_availability`, `availability`) VALUES
-(1, 'Adobo', 140, 'Food', 'Rice Bowl', 1, 0),
+(1, 'Adobo', 140, 'Food', 'Rice Bowl', 1, 1),
 (2, 'Hungarian Sausage', 140, 'Food', 'Rice Bowl', 1, 0),
-(3, 'Chicken Bites - Garlic Parmesan', 135, 'Food', 'Rice Bowl', 1, 0),
-(4, 'Chicken Bites - Spicy Korean', 135, 'Food', 'Rice Bowl', 1, 0),
-(5, 'Chicken Bites - Thyme & Lemon', 135, 'Food', 'Rice Bowl', 1, 0),
-(6, 'Pork Tonkatsu', 135, 'Food', 'Rice Bowl', 1, 0),
-(7, 'Tapa', 140, 'Food', 'Rice Bowl', 1, 0),
-(8, 'Korean Spam', 135, 'Food', 'Rice Bowl', 1, 0),
-(9, 'Longganisa Rice Bowl', 130, 'Food', 'Rice Bowl', 1, 0),
-(10, 'Fishy Nuggies', 100, 'Food', 'Rice Bowl', 1, 0),
+(3, 'Chicken Bites - Garlic Parmesan', 135, 'Food', 'Rice Bowl', 1, 1),
+(4, 'Chicken Bites - Spicy Korean', 135, 'Food', 'Rice Bowl', 1, 1),
+(5, 'Chicken Bites - Thyme & Lemon', 135, 'Food', 'Rice Bowl', 1, 1),
+(6, 'Pork Tonkatsu', 135, 'Food', 'Rice Bowl', 1, 1),
+(7, 'Tapa', 140, 'Food', 'Rice Bowl', 1, 1),
+(8, 'Korean Spam', 135, 'Food', 'Rice Bowl', 1, 1),
+(9, 'Longganisa Rice Bowl', 130, 'Food', 'Rice Bowl', 1, 1),
+(10, 'Fishy Nuggies', 100, 'Food', 'Rice Bowl', 1, 1),
 (11, 'Egg', 15, 'Food', 'Add Ons', 1, 1),
 (12, 'Large Rice', 10, 'Food', 'Add Ons', 1, 1),
-(13, 'Tuna Pesto', 150, 'Food', 'Pasta', 1, 0),
-(14, 'Creamy Carbonara', 140, 'Food', 'Pasta', 1, 0),
-(15, 'Lasagna', 160, 'Food', 'Pasta', 1, 0),
+(13, 'Tuna Pesto', 150, 'Food', 'Pasta', 1, 1),
+(14, 'Creamy Carbonara', 140, 'Food', 'Pasta', 1, 1),
+(15, 'Lasagna', 160, 'Food', 'Pasta', 1, 1),
 (16, 'Grilled Ham & Cheese', 155, 'Food', 'Sandwiches', 1, 1),
 (17, 'Spam Sandwich', 155, 'Food', 'Sandwiches', 1, 1),
 (18, 'Hungarian Sausage', 155, 'Food', 'Sandwiches', 1, 0),
 (19, 'Tuna Melt', 140, 'Food', 'Sandwiches', 1, 1),
-(20, 'Churro Bites - Caramel', 80, 'Food', 'Dessert', 1, 0),
-(21, 'Churro Bites - Chocolate', 80, 'Food', 'Dessert', 1, 0),
+(20, 'Churro Bites - Caramel', 80, 'Food', 'Dessert', 1, 1),
+(21, 'Churro Bites - Chocolate', 80, 'Food', 'Dessert', 1, 1),
 (22, 'We Good Oreos', 100, 'Food', 'Dessert', 1, 1),
-(23, 'Fries - Cheese', 75, 'Food', 'Snacks', 1, 0),
-(24, 'Fries - Barbecue', 75, 'Food', 'Snacks', 1, 0),
-(25, 'Fries - Sour Cream', 75, 'Food', 'Snacks', 1, 0),
-(26, 'Fries - Truffle', 75, 'Food', 'Snacks', 1, 0),
-(27, 'Mojos', 100, 'Food', 'Snacks', 1, 0),
+(23, 'Fries - Cheese', 75, 'Food', 'Snacks', 1, 1),
+(24, 'Fries - Barbecue', 75, 'Food', 'Snacks', 1, 1),
+(25, 'Fries - Sour Cream', 75, 'Food', 'Snacks', 1, 1),
+(26, 'Fries - Truffle', 75, 'Food', 'Snacks', 1, 1),
+(27, 'Mojos', 100, 'Food', 'Snacks', 1, 1),
 (28, 'Americano (Medium)', 80, 'Drinks', 'Coffee', 1, 1),
 (29, 'Americano (Large)', 95, 'Drinks', 'Coffee', 1, 1),
 (30, 'Latte (Medium)', 100, 'Drinks', 'Coffee', 1, 1),
@@ -3384,7 +3385,10 @@ INSERT INTO `orders` (`id`, `order_date`, `delivery`, `total_price`) VALUES
 (20539, '2026-12-07 13:16:05', 0, 390),
 (20540, '2026-12-07 21:57:56', 0, 590),
 (20541, '2026-12-01 20:41:41', 0, 645),
-(20542, '2026-12-01 21:44:52', 0, 300);
+(20542, '2026-12-01 21:44:52', 0, 300),
+(20543, '2026-12-05 19:15:42', 0, 150),
+(20544, '2026-12-05 22:15:44', 0, 150),
+(20545, '2026-12-05 22:26:17', 1, 5140);
 
 -- --------------------------------------------------------
 
@@ -11112,7 +11116,10 @@ INSERT INTO `order_items` (`order_id`, `menu_item_id`, `quantity`, `unit_price`)
 (20541, 12, 1, 10),
 (20541, 28, 1, 80),
 (20541, 29, 3, 95),
-(20542, 63, 2, 150);
+(20542, 63, 2, 150),
+(20543, 11, 10, 15),
+(20544, 11, 10, 15),
+(20545, 29, 54, 95);
 
 -- --------------------------------------------------------
 
@@ -11305,7 +11312,16 @@ INSERT INTO `sessions` (`id`, `username`, `role`, `time_in`, `time_out`) VALUES
 (171, 'inventory', 'inventory_staff', '2026-12-02 15:05:46', '2026-12-02 15:07:00'),
 (172, 'cashier', 'cashier', '2026-12-02 15:09:18', '2026-12-02 15:09:35'),
 (173, 'inventory', 'inventory_staff', '2026-12-02 15:09:45', '2026-12-02 15:10:25'),
-(174, 'admin', 'admin', '2026-12-02 15:10:46', '2026-12-02 15:11:07');
+(174, 'admin', 'admin', '2026-12-02 15:10:46', '2026-12-02 15:11:07'),
+(175, 'admin', 'admin', '2026-12-02 16:14:39', '2026-12-02 16:15:59'),
+(176, 'cashier', 'cashier', '2026-12-02 16:16:10', '2026-12-02 16:19:04'),
+(177, 'inventory', 'inventory_staff', '2026-12-02 16:19:20', '2026-12-02 16:20:32'),
+(178, 'cashier', 'cashier', '2026-12-02 16:20:39', '2026-12-02 16:20:53'),
+(179, 'manager', 'manager', '2026-12-02 16:21:00', '2026-12-02 16:27:10'),
+(180, 'cashier', 'cashier', '2026-12-02 16:22:13', '2026-12-02 16:22:39'),
+(181, 'cashier', 'cashier', '2026-12-05 19:15:28', '2026-12-05 19:15:53'),
+(182, 'cashier', 'cashier', '2026-12-05 22:15:38', '2026-12-05 22:16:03'),
+(183, 'cashier', 'cashier', '2026-12-05 22:25:40', '2026-12-05 22:27:09');
 
 -- --------------------------------------------------------
 
@@ -11400,13 +11416,13 @@ ALTER TABLE `menu_items`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20543;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20546;
 
 --
 -- AUTO_INCREMENT for table `sessions`
 --
 ALTER TABLE `sessions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=175;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=184;
 
 --
 -- AUTO_INCREMENT for table `users`
