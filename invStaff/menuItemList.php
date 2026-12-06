@@ -116,6 +116,9 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
     $editQuantity = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
         ? $inventoryEditQuantity
         : (string) $selectedInventory['quantity'];
+    $editUnitOfMeasurement = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
+        ? $inventoryEditUnitOfMeasurement
+        : $selectedInventory['unit_of_measurement'];
     $editLowStock = $inventoryEditError !== '' && $inventoryEditId === $menuInventoryId
         ? $inventoryEditLowStock
         : (int) $selectedInventory['low_stock'] === 1;
@@ -139,7 +142,14 @@ if ($menuInventoryId !== false && $menuInventoryId !== null) {
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="editStockQuantity">Quantity</label>
-                        <input class="form-control" id="editStockQuantity" name="quantity" type="number" min="0" max="2147483647" step="1" value="<?= htmlspecialchars($editQuantity, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <div class="input-group">
+                            <input class="form-control" id="editStockQuantity" name="quantity" type="number" min="0" max="2147483647" step="1" value="<?= htmlspecialchars($editQuantity, ENT_QUOTES, 'UTF-8') ?>" required>
+                            <select class="form-select" id="editStockUnitOfMeasurement" name="unit_of_measurement" aria-label="Unit of measurement" required>
+                                <?php foreach ($allowedUnitOfMeasurements as $unitOfMeasurement): ?>
+                                    <option value="<?= htmlspecialchars($unitOfMeasurement, ENT_QUOTES, 'UTF-8') ?>"<?= $editUnitOfMeasurement === $unitOfMeasurement ? ' selected' : '' ?>><?= htmlspecialchars($unitOfMeasurement, ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
                     </div>
                     <div class="form-check mb-3">
                         <input type="hidden" name="low_stock" value="0">

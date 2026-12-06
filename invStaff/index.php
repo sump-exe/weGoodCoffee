@@ -7,8 +7,10 @@ $inventoryEditError = '';
 $inventoryEditId = null;
 $inventoryEditName = '';
 $inventoryEditQuantity = '';
+$inventoryEditUnitOfMeasurement = '';
 $inventoryEditLowStock = false;
 $submittedMenuItemIds = [];
+$allowedUnitOfMeasurements = ['g', 'mL', 'kg', 'L'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'edit_inventory') {
     require_once __DIR__ . '/../_conn.php';
@@ -19,6 +21,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
     $inventoryEditQuantityInput = $_POST['quantity'] ?? null;
     $inventoryEditQuantity = is_scalar($inventoryEditQuantityInput) ? (string) $inventoryEditQuantityInput : '';
     $quantity = filter_var($inventoryEditQuantity, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
+    $unitOfMeasurementInput = $_POST['unit_of_measurement'] ?? null;
+    $inventoryEditUnitOfMeasurement = is_string($unitOfMeasurementInput) ? $unitOfMeasurementInput : '';
     $lowStockInput = $_POST['low_stock'] ?? '0';
     if (!is_string($lowStockInput) || !in_array($lowStockInput, ['0', '1'], true)) {
         $inventoryEditError = 'Choose a valid low-stock setting.';
@@ -34,6 +38,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
         $inventoryEditError = 'Enter a stock name of up to 100 characters.';
     } elseif ($quantity === false || $quantity === null) {
         $inventoryEditError = 'Enter a valid quantity.';
+    } elseif (!in_array($inventoryEditUnitOfMeasurement, $allowedUnitOfMeasurements, true)) {
+        $inventoryEditError = 'Choose a valid unit of measurement.';
     }
 
     if (!is_array($menuItemIdsInput)) {
@@ -83,8 +89,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 $transactionStarted = true;
 
                 $lowStockValue = $inventoryEditLowStock ? 1 : 0;
-                $updateStatement = $conn->prepare('UPDATE inventory SET name = ?, quantity = ?, low_stock = ? WHERE id = ?');
-                $updateStatement->bind_param('siii', $inventoryEditName, $quantity, $lowStockValue, $inventoryEditId);
+                $updateStatement = $conn->prepare('UPDATE inventory SET name = ?, quantity = ?, unit_of_measurement = ?, low_stock = ? WHERE id = ?');
+                $updateStatement->bind_param('sisii', $inventoryEditName, $quantity, $inventoryEditUnitOfMeasurement, $lowStockValue, $inventoryEditId);
                 $updateStatement->execute();
                 $updateStatement->close();
 
