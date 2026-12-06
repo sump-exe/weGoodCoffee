@@ -30,7 +30,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
 }
 
 try {
-    $inventoryResult = $conn->query('SELECT id, name, quantity, low_stock FROM inventory ORDER BY name, id');
+    $inventoryResult = $conn->query('SELECT id, name, quantity, unit_of_measurement, low_stock FROM inventory ORDER BY name, id');
     while ($inventoryRow = $inventoryResult->fetch_assoc()) {
         $inventoryItems[] = $inventoryRow;
         if ((int) $inventoryRow['quantity'] === 0) {
@@ -92,7 +92,7 @@ try {
                         <?php foreach ($inventoryItems as $inventoryItem): ?>
                             <tr>
                                 <td><?= htmlspecialchars($inventoryItem['name'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td class="inventory-quantity-column"><?= htmlspecialchars((string) $inventoryItem['quantity'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td class="inventory-quantity-column"><?= htmlspecialchars($inventoryItem['quantity'] . ' ' . $inventoryItem['unit_of_measurement'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td class="text-end">
                                     <a class="inventory-select-button" href="?inventory_id=<?= (int) $inventoryItem['id'] ?>">Select</a>
                                 </td>
