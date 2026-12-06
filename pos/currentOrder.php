@@ -92,6 +92,12 @@ function pos_process_order(mysqli $conn): array
                         $orderStatement->close();
 
                         $itemStatement = $conn->prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
+                        $inventoryStatement = $conn->prepare(
+                            'UPDATE inventory
+                            INNER JOIN inv_items ON inv_items.inventory_id = inventory.id
+                            SET inventory.quantity = inventory.quantity - (inv_items.ratio * ?)
+                            WHERE inv_items.menu_item_id = ?'
+                        );
                         foreach ($pricedCart as $cartItem) {
                             $itemStatement->bind_param(
                                 'iiii',
@@ -101,8 +107,14 @@ function pos_process_order(mysqli $conn): array
                                 $cartItem['unit_price']
                             );
                             $itemStatement->execute();
+
+                            $inventoryQuantity = $cartItem['quantity'];
+                            $inventoryMenuItemId = $cartItem['id'];
+                            $inventoryStatement->bind_param('ii', $inventoryQuantity, $inventoryMenuItemId);
+                            $inventoryStatement->execute();
                         }
                         $itemStatement->close();
+                        $inventoryStatement->close();
 
                         $conn->commit();
                         if (($_POST['open_receipt_tab'] ?? '') === '1') {
