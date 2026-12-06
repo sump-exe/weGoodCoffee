@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 06, 2026 at 07:03 AM
+-- Generation Time: Dec 06, 2026 at 07:44 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -32,6 +32,7 @@ CREATE TABLE `inventory` (
   `name` varchar(100) NOT NULL,
   `category` enum('Meat','Pasta','Sauce') NOT NULL,
   `quantity` int(11) NOT NULL DEFAULT 0,
+  `unit_of_measurement` enum('g','mL','kg','L') NOT NULL DEFAULT 'g',
   `low_stock` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -39,18 +40,18 @@ CREATE TABLE `inventory` (
 -- Dumping data for table `inventory`
 --
 
-INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`, `low_stock`) VALUES
-(1, 'Tonkatsu', 'Meat', 20, 0),
-(2, 'Bacon', 'Meat', 20, 1),
-(3, 'Hungarian', 'Meat', 0, 1),
-(4, 'Lasagna', 'Pasta', 20, 0),
-(5, 'Linguine', 'Pasta', 20, 0),
-(6, 'Penne', 'Pasta', 20, 0),
-(7, 'Ketchup', 'Sauce', 20, 0),
-(8, 'Soy Sauce', 'Sauce', 30, 0),
-(9, 'Vinegar', 'Sauce', 20, 0),
-(10, 'Oil', 'Sauce', 80, 0),
-(11, 'Seasoning', 'Sauce', 70, 0);
+INSERT INTO `inventory` (`id`, `name`, `category`, `quantity`, `unit_of_measurement`, `low_stock`) VALUES
+(1, 'Tonkatsu', 'Meat', 20, 'g', 0),
+(2, 'Bacon', 'Meat', 20, 'g', 1),
+(3, 'Hungarian', 'Meat', 0, 'g', 1),
+(4, 'Lasagna', 'Pasta', 20, 'g', 0),
+(5, 'Linguine', 'Pasta', 20, 'g', 0),
+(6, 'Penne', 'Pasta', 20, 'g', 0),
+(7, 'Ketchup', 'Sauce', 20, 'mL', 0),
+(8, 'Soy Sauce', 'Sauce', 30, 'mL', 0),
+(9, 'Vinegar', 'Sauce', 20, 'mL', 0),
+(10, 'Oil', 'Sauce', 80, 'mL', 0),
+(11, 'Seasoning', 'Sauce', 70, 'g', 0);
 
 -- --------------------------------------------------------
 
