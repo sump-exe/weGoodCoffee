@@ -5,11 +5,73 @@ require_once __DIR__ . '/../_conn.php';
 
 const MANAGER_ORDER_HISTORY_PAGE_SIZE = 50;
 
-$searchInput = $_GET['q'] ?? '';
+if (
+    !isset($_SESSION['manager_order_history_csrf'])
+    || !is_string($_SESSION['manager_order_history_csrf'])
+) {
+    $_SESSION['manager_order_history_csrf'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['manager_order_history_csrf'];
+$actionError = '';
+$actionNotice = ($_GET['status'] ?? '') === 'refunded' ? 'Order refunded successfully.' : '';
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'refund') {
+    $submittedToken = $_POST['csrf_token'] ?? null;
+    $refundOrderId = filter_var(
+        $_POST['order_id'] ?? null,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+
+    if (!is_string($submittedToken) || !hash_equals($csrfToken, $submittedToken)) {
+        http_response_code(403);
+        $actionError = 'This request could not be verified. Reload the page and try again.';
+    } elseif ($refundOrderId === false || $refundOrderId === null) {
+        $actionError = 'Choose a valid order to refund.';
+    } else {
+        try {
+            $refundStatement = $conn->prepare(
+                'UPDATE orders SET refunded = 1 WHERE id = ? AND refunded = 0'
+            );
+            $refundStatement->bind_param('i', $refundOrderId);
+            $refundStatement->execute();
+            $wasRefunded = $refundStatement->affected_rows === 1;
+            $refundStatement->close();
+
+            if ($wasRefunded) {
+                $redirectParameters = [
+                    'page' => $_POST['page'] ?? 1,
+                    'status' => 'refunded',
+                ];
+                if (isset($_POST['q']) && is_string($_POST['q'])) {
+                    $redirectParameters['q'] = $_POST['q'];
+                }
+                header('Location: orderHistory.php?' . http_build_query($redirectParameters));
+                exit;
+            }
+
+            $checkStatement = $conn->prepare('SELECT refunded FROM orders WHERE id = ?');
+            $checkStatement->bind_param('i', $refundOrderId);
+            $checkStatement->execute();
+            $checkResult = $checkStatement->get_result();
+            $existingOrder = $checkResult->fetch_assoc();
+            $checkResult->free();
+            $checkStatement->close();
+            $actionError = $existingOrder === null
+                ? 'The order could not be found.'
+                : 'This order has already been refunded.';
+        } catch (mysqli_sql_exception $exception) {
+            error_log($exception->getMessage());
+            $actionError = 'Unable to refund this order. Please try again.';
+        }
+    }
+}
+
+$searchInput = $_GET['q'] ?? ($_POST['q'] ?? '');
 $searchTerm = is_string($searchInput) ? trim($searchInput) : '';
 $searchTerm = substr($searchTerm, 0, 100);
 $requestedPage = filter_var(
-    $_GET['page'] ?? 1,
+    $_GET['page'] ?? ($_POST['page'] ?? 1),
     FILTER_VALIDATE_INT,
     ['options' => ['min_range' => 1]]
 );
@@ -119,7 +181,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=20">
+    <link rel="stylesheet" href="../styles.css?v=22">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Order History | WeGoodCoffee</title>
 </head>
@@ -171,6 +233,13 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                             Showing <?= number_format($firstOrderNumber) ?>&ndash;<?= number_format($lastOrderNumber) ?> of <?= number_format($orderCount) ?> orders
                         </p>
 
+                        <?php if ($actionNotice !== ''): ?>
+                            <div class="alert alert-success" role="status"><?= htmlspecialchars($actionNotice, ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php endif; ?>
+                        <?php if ($actionError !== ''): ?>
+                            <div class="alert alert-danger" role="alert"><?= htmlspecialchars($actionError, ENT_QUOTES, 'UTF-8') ?></div>
+                        <?php endif; ?>
+
                         <?php if ($orders === []): ?>
                             <p class="manager-order-history-empty mb-0">No orders found.</p>
                         <?php else: ?>
@@ -187,7 +256,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                                             <th scope="col">Line total (PHP)</th>
                                             <th scope="col">Order total (PHP)</th>
                                             <th scope="col">Type</th>
-                                            <th scope="col">Status</th>
+                                            <th scope="col">Action</th>
                                         </tr>
                                     </thead>
                                     <?php foreach ($orders as $order): ?>
@@ -200,7 +269,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                                                     <td colspan="4" class="manager-order-history-no-items">No item details</td>
                                                     <td rowspan="1">&#8369;<?= number_format($order['total_price']) ?></td>
                                                     <td rowspan="1"><?= $order['delivery'] ? 'Delivery' : 'Pickup' ?></td>
-                                                    <td rowspan="1"><span class="manager-order-status <?= $order['refunded'] ? 'is-refunded' : '' ?>"><?= $order['refunded'] ? 'Refunded' : 'Completed' ?></span></td>
+                                                    <td rowspan="1"><button class="btn btn-sm manager-order-view-button" type="button" data-bs-toggle="modal" data-bs-target="#orderReceiptModal" data-order="<?= htmlspecialchars(json_encode($order, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>">View</button></td>
                                                 </tr>
                                             <?php else: ?>
                                                 <?php foreach ($order['items'] as $itemIndex => $item): ?>
@@ -216,7 +285,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                                                         <?php if ($itemIndex === 0): ?>
                                                             <td rowspan="<?= $itemRowCount ?>">&#8369;<?= number_format($order['total_price']) ?></td>
                                                             <td rowspan="<?= $itemRowCount ?>"><?= $order['delivery'] ? 'Delivery' : 'Pickup' ?></td>
-                                                            <td rowspan="<?= $itemRowCount ?>"><span class="manager-order-status <?= $order['refunded'] ? 'is-refunded' : '' ?>"><?= $order['refunded'] ? 'Refunded' : 'Completed' ?></span></td>
+                                                            <td rowspan="<?= $itemRowCount ?>"><button class="btn btn-sm manager-order-view-button" type="button" data-bs-toggle="modal" data-bs-target="#orderReceiptModal" data-order="<?= htmlspecialchars(json_encode($order, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>">View</button></td>
                                                         <?php endif; ?>
                                                     </tr>
                                                 <?php endforeach; ?>
@@ -243,11 +312,132 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                             <?php endif; ?>
                         <?php endif; ?>
                     <?php endif; ?>
+
+                    <div class="modal fade manager-order-receipt-modal" id="orderReceiptModal" tabindex="-1" aria-labelledby="orderReceiptModalTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <div>
+                                        <h2 class="modal-title fs-5" id="orderReceiptModalTitle">Order Receipt</h2>
+                                        <p class="manager-order-receipt-date mb-0" id="orderReceiptDate"></p>
+                                    </div>
+                                    <form method="post" action="orderHistory.php" id="refundOrderForm">
+                                        <input type="hidden" name="action" value="refund">
+                                        <input type="hidden" name="order_id" id="refundOrderId">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="q" value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="page" value="<?= $currentPage ?>">
+                                        <button class="btn btn-sm manager-order-refund-button" type="submit" id="refundOrderButton">Refund order</button>
+                                    </form>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <img class="receipt-logo" src="../img/logo.png" alt="WeGoodCoffee">
+                                    <div class="manager-order-receipt-meta">
+                                        <span id="orderReceiptId"></span>
+                                        <span id="orderReceiptType"></span>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table receipt-items manager-order-receipt-items">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">Item</th>
+                                                    <th scope="col">Qty</th>
+                                                    <th scope="col">Price</th>
+                                                    <th scope="col">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="orderReceiptItems"></tbody>
+                                        </table>
+                                    </div>
+                                    <dl class="receipt-totals manager-order-receipt-totals">
+                                        <div>
+                                            <dt>Subtotal</dt>
+                                            <dd id="orderReceiptSubtotal"></dd>
+                                        </div>
+                                        <div id="orderReceiptDeliveryRow" hidden>
+                                            <dt>Delivery</dt>
+                                            <dd id="orderReceiptDelivery"></dd>
+                                        </div>
+                                        <div class="receipt-grand-total">
+                                            <dt>Total</dt>
+                                            <dd id="orderReceiptTotal"></dd>
+                                        </div>
+                                    </dl>
+                                    <p class="manager-order-receipt-refunded mb-0" id="orderReceiptRefunded" hidden>This order has been refunded.</p>
+                                    <p class="receipt-thanks">Thank you for your order!</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn manager-report-button" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </section>
             </section>
         </div>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const orderReceiptModal = document.getElementById('orderReceiptModal');
+        const refundOrderForm = document.getElementById('refundOrderForm');
+
+        orderReceiptModal.addEventListener('show.bs.modal', function (event) {
+            const order = JSON.parse(event.relatedTarget.dataset.order);
+            const currency = new Intl.NumberFormat('en-PH');
+            const subtotal = order.items.reduce(function (sum, item) {
+                return sum + item.line_total;
+            }, 0);
+            const date = new Date(order.order_date.replace(' ', 'T'));
+
+            document.getElementById('orderReceiptDate').textContent = Number.isNaN(date.getTime())
+                ? order.order_date
+                : date.toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit'
+                });
+            document.getElementById('orderReceiptId').textContent = 'Order #' + order.id;
+            document.getElementById('orderReceiptType').textContent = order.delivery ? 'Delivery' : 'Pickup';
+            document.getElementById('orderReceiptSubtotal').textContent = '₱' + currency.format(subtotal);
+            document.getElementById('orderReceiptTotal').textContent = '₱' + currency.format(order.total_price);
+
+            const deliveryRow = document.getElementById('orderReceiptDeliveryRow');
+            deliveryRow.hidden = !order.delivery;
+            if (order.delivery) {
+                document.getElementById('orderReceiptDelivery').textContent =
+                    '₱' + currency.format(order.total_price - subtotal);
+            }
+
+            const itemsBody = document.getElementById('orderReceiptItems');
+            itemsBody.replaceChildren();
+            order.items.forEach(function (item) {
+                const row = document.createElement('tr');
+                [item.name, item.quantity, '₱' + currency.format(item.unit_price), '₱' + currency.format(item.line_total)]
+                    .forEach(function (value) {
+                        const cell = document.createElement('td');
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                itemsBody.appendChild(row);
+            });
+
+            document.getElementById('refundOrderId').value = order.id;
+            document.getElementById('refundOrderButton').disabled = order.refunded;
+            document.getElementById('refundOrderButton').textContent =
+                order.refunded ? 'Already refunded' : 'Refund order';
+            document.getElementById('orderReceiptRefunded').hidden = !order.refunded;
+        });
+
+        refundOrderForm.addEventListener('submit', function (event) {
+            const orderId = document.getElementById('refundOrderId').value;
+            if (!window.confirm('Refund the entire order #' + orderId + '? This action cannot be undone.')) {
+                event.preventDefault();
+            }
+        });
+    </script>
     <script src="<?= htmlspecialchars(app_base_path() . '/logout-confirm.js', ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script
         src="<?= htmlspecialchars(app_base_path() . '/session.js', ENT_QUOTES, 'UTF-8') ?>"
