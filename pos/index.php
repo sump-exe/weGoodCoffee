@@ -14,18 +14,27 @@ $menuState = pos_load_menu($conn);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=22">
+    <link rel="stylesheet" href="../styles.css?v=24">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Point of Sale | WeGoodCoffee</title>
 </head>
 <body class="pos-page-body">
-    <header class="site-header">
+    <header class="site-header navbar navbar-expand-lg navbar-dark">
         <a class="brand" href="../index.php" aria-label="WeGoodCoffee home"><img class="brand-logo" src="../img/logo.png" alt=""><span class="brand-name">WeGoodCoffee</span></a>
-        <div class="d-flex align-items-center gap-3 ms-auto">
-            <?php app_render_user_profile(); ?>
-            <form action="../logout.php" method="post">
-                <button class="btn btn-sm btn-light" type="submit">Log out</button>
-            </form>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#cashierNavigation" aria-controls="cashierNavigation" aria-expanded="false" aria-label="Toggle cashier navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="cashierNavigation">
+            <nav class="header-nav navbar-nav" aria-label="Cashier navigation">
+                <a class="nav-link active" href="index.php" aria-current="page">POS</a>
+                <a class="nav-link" href="recentOrders.php">Recent Orders</a>
+            </nav>
+            <div class="header-account d-flex align-items-center gap-3">
+                <?php app_render_user_profile(); ?>
+                <form action="../logout.php" method="post">
+                    <button class="btn btn-sm btn-light" type="submit">Log out</button>
+                </form>
+            </div>
         </div>
     </header>
 
@@ -37,7 +46,6 @@ $menuState = pos_load_menu($conn);
                     <p class="text-muted mb-0">Choose items to add them to the order.</p>
                 </div>
             </div>
-
             <?php if ($orderState['orderId'] !== false && $orderState['orderId'] !== null): ?>
                 <div class="alert alert-success" role="status" data-auto-dismiss>
                     Order #<?= (int) $orderState['orderId'] ?> saved successfully.
@@ -58,6 +66,7 @@ $menuState = pos_load_menu($conn);
         </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.querySelectorAll('[data-auto-dismiss]').forEach(function (alert) {
             window.setTimeout(function () {

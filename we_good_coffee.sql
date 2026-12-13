@@ -240,6 +240,7 @@ CREATE TABLE `orders` (
   `order_date` datetime NOT NULL DEFAULT current_timestamp(),
   `delivery` tinyint(1) NOT NULL DEFAULT 0,
   `total_price` int(11) NOT NULL DEFAULT 0,
+  `cashier_id` int(11) DEFAULT NULL,
   `refunded` tinyint(1) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -11381,7 +11382,8 @@ ALTER TABLE `menu_items`
 -- Indexes for table `orders`
 --
 ALTER TABLE `orders`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `orders_cashier_recent` (`cashier_id`,`refunded`,`order_date`,`id`);
 
 --
 -- Indexes for table `order_items`

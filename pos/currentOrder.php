@@ -85,8 +85,11 @@ function pos_process_order(mysqli $conn): array
                         $transactionStarted = false;
                     } else {
                         $totalPrice = $subtotal + ($delivery === 1 ? $deliveryFee : 0);
-                        $orderStatement = $conn->prepare('INSERT INTO orders (delivery, total_price) VALUES (?, ?)');
-                        $orderStatement->bind_param('ii', $delivery, $totalPrice);
+                        $cashierId = (int) $_SESSION['user_id'];
+                        $orderStatement = $conn->prepare(
+                            'INSERT INTO orders (cashier_id, delivery, total_price) VALUES (?, ?, ?)'
+                        );
+                        $orderStatement->bind_param('iii', $cashierId, $delivery, $totalPrice);
                         $orderStatement->execute();
                         $orderId = $conn->insert_id;
                         $orderStatement->close();
