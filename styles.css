@@ -602,7 +602,8 @@ body {
 
 /* Admin interface */
 .admin-page .site-header.navbar,
-.manager-page .site-header.navbar {
+.manager-page .site-header.navbar,
+.pos-page-body .site-header.navbar {
     padding-right: 32px;
     padding-left: 32px;
 }
