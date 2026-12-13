@@ -1115,6 +1115,15 @@ body {
     gap: 12px;
     background: #fbf8f4;
 }
+.manager-order-receipt-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+.manager-order-receipt-heading form {
+    margin-top: 6px;
+}
 .manager-order-receipt-date,
 .manager-order-receipt-meta {
     color: #755f54;
@@ -1145,21 +1154,30 @@ body {
     font-weight: 700;
     text-align: center;
 }
-.manager-order-refund-button {
-    border-color: #a33a2b;
-    background: #a33a2b;
+.btn.manager-order-refund-button {
+    min-width: 140px;
+    padding: 8px 14px;
+    border: 1px solid #a33a2b;
+    border-radius: 6px;
+    background-color: #a33a2b;
+    box-shadow: 0 2px 5px rgb(53 33 29 / 22%);
     color: #fff;
-    font-weight: 700;
+    font-weight: 800;
 }
-.manager-order-refund-button:hover,
-.manager-order-refund-button:focus {
+.btn.manager-order-refund-button:hover,
+.btn.manager-order-refund-button:focus {
     border-color: #842d22;
-    background: #842d22;
+    background-color: #842d22;
     color: #fff;
 }
-.manager-order-refund-button:disabled {
+.btn.manager-order-refund-button:focus-visible {
+    outline: 3px solid rgb(163 58 43 / 35%);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+.btn.manager-order-refund-button:disabled {
     border-color: #8c817b;
-    background: #8c817b;
+    background-color: #8c817b;
     color: #fff;
 }
 .manager-order-history-pagination {

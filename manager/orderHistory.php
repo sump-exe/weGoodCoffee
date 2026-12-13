@@ -181,7 +181,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=22">
+    <link rel="stylesheet" href="../styles.css?v=23">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Order History | WeGoodCoffee</title>
 </head>
@@ -317,18 +317,18 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <div>
+                                    <div class="manager-order-receipt-heading">
                                         <h2 class="modal-title fs-5" id="orderReceiptModalTitle">Order Receipt</h2>
                                         <p class="manager-order-receipt-date mb-0" id="orderReceiptDate"></p>
+                                        <form method="post" action="orderHistory.php" id="refundOrderForm">
+                                            <input type="hidden" name="action" value="refund">
+                                            <input type="hidden" name="order_id" id="refundOrderId">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="q" value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="page" value="<?= $currentPage ?>">
+                                            <button class="btn manager-order-refund-button" type="submit" id="refundOrderButton">Refund order</button>
+                                        </form>
                                     </div>
-                                    <form method="post" action="orderHistory.php" id="refundOrderForm">
-                                        <input type="hidden" name="action" value="refund">
-                                        <input type="hidden" name="order_id" id="refundOrderId">
-                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                        <input type="hidden" name="q" value="<?= htmlspecialchars($searchTerm, ENT_QUOTES, 'UTF-8') ?>">
-                                        <input type="hidden" name="page" value="<?= $currentPage ?>">
-                                        <button class="btn btn-sm manager-order-refund-button" type="submit" id="refundOrderButton">Refund order</button>
-                                    </form>
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="modal-body">
