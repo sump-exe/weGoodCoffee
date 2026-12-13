@@ -5,6 +5,14 @@ require_once __DIR__ . '/../_conn.php';
 
 const MANAGER_ORDER_HISTORY_PAGE_SIZE = 50;
 
+$showRefunds = defined('MANAGER_REFUNDS_VIEW') && MANAGER_REFUNDS_VIEW;
+$historyPage = $showRefunds ? 'refunds.php' : 'orderHistory.php';
+$pageTitle = $showRefunds ? 'Refunds' : 'Order History';
+$orderDescription = $showRefunds
+    ? 'Browse all refunded orders, 50 orders per page, newest first.'
+    : 'Browse non-refunded orders, 50 orders per page, newest first.';
+$emptyOrdersMessage = $showRefunds ? 'No refunded orders found.' : 'No non-refunded orders found.';
+
 if (
     !isset($_SESSION['manager_order_history_csrf'])
     || !is_string($_SESSION['manager_order_history_csrf'])
@@ -46,7 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '')
                 if (isset($_POST['q']) && is_string($_POST['q'])) {
                     $redirectParameters['q'] = $_POST['q'];
                 }
-                header('Location: orderHistory.php?' . http_build_query($redirectParameters));
+                header('Location: refunds.php?' . http_build_query($redirectParameters));
                 exit;
             }
 
@@ -83,16 +91,18 @@ $totalPages = 1;
 $offset = 0;
 $limit = MANAGER_ORDER_HISTORY_PAGE_SIZE;
 $searchLike = '%' . $searchTerm . '%';
+$refundFilter = $showRefunds ? 'o.refunded = 1' : 'o.refunded = 0';
 $searchFilter = $searchTerm === ''
-    ? ''
-    : ' WHERE CAST(o.id AS CHAR) LIKE ?
+    ? ' WHERE ' . $refundFilter
+    : ' WHERE ' . $refundFilter . ' AND (
+        CAST(o.id AS CHAR) LIKE ?
         OR DATE_FORMAT(o.order_date, \'%Y-%m-%d %H:%i:%s\') LIKE ?
         OR EXISTS (
             SELECT 1
             FROM order_items search_items
             INNER JOIN menu_items search_menu ON search_menu.id = search_items.menu_item_id
             WHERE search_items.order_id = o.id AND search_menu.name LIKE ?
-        )';
+        ))';
 
 try {
     $countStatement = $conn->prepare('SELECT COUNT(*) AS order_count FROM orders o' . $searchFilter);
@@ -183,7 +193,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../styles.css?v=23">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <title>Order History | WeGoodCoffee</title>
+    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> | WeGoodCoffee</title>
 </head>
 <body class="manager-page">
     <header class="site-header navbar navbar-expand-lg navbar-dark">
@@ -196,7 +206,8 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                 <a class="nav-link" href="summary.php">Summary</a>
                 <a class="nav-link" href="index.php">Sales Reports</a>
                 <a class="nav-link" href="menuItems.php">Menu Items</a>
-                <a class="nav-link active" href="orderHistory.php" aria-current="page">Order History</a>
+                <a class="nav-link<?= $showRefunds ? '' : ' active' ?>" href="orderHistory.php"<?= $showRefunds ? '' : ' aria-current="page"' ?>>Order History</a>
+                <a class="nav-link<?= $showRefunds ? ' active' : '' ?>" href="refunds.php"<?= $showRefunds ? ' aria-current="page"' : '' ?>>Refunds</a>
             </nav>
             <div class="header-account d-flex align-items-center gap-3">
                 <?php app_render_user_profile(); ?>
@@ -209,11 +220,11 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
     <main class="manager-stage">
         <div class="manager-content">
             <section aria-labelledby="order-history-title">
-                <h1 id="order-history-title">Order History</h1>
-                <p class="manager-subtitle">Browse all orders, 50 orders per page, newest first.</p>
+                <h1 id="order-history-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></h1>
+                <p class="manager-subtitle"><?= htmlspecialchars($orderDescription, ENT_QUOTES, 'UTF-8') ?></p>
 
-                <section class="manager-summary-panel manager-order-history-panel" aria-label="Order history">
-                    <form class="manager-order-history-search" method="get" action="orderHistory.php" role="search">
+                <section class="manager-summary-panel manager-order-history-panel" aria-label="<?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>">
+                    <form class="manager-order-history-search" method="get" action="<?= htmlspecialchars($historyPage, ENT_QUOTES, 'UTF-8') ?>" role="search">
                         <label class="visually-hidden" for="orderSearch">Search by order ID, item, or date</label>
                         <input
                             class="form-control"
@@ -241,11 +252,11 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                         <?php endif; ?>
 
                         <?php if ($orders === []): ?>
-                            <p class="manager-order-history-empty mb-0">No orders found.</p>
+                            <p class="manager-order-history-empty mb-0"><?= htmlspecialchars($emptyOrdersMessage, ENT_QUOTES, 'UTF-8') ?></p>
                         <?php else: ?>
                             <div class="table-responsive">
                                 <table class="table manager-order-history-table align-middle mb-0">
-                                    <caption class="visually-hidden">Orders sorted from newest to oldest with their items and totals</caption>
+                                    <caption class="visually-hidden"><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> sorted from newest to oldest with their items and totals</caption>
                                     <thead>
                                         <tr>
                                             <th scope="col">Order ID</th>
@@ -296,15 +307,15 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                             </div>
 
                             <?php if ($totalPages > 1): ?>
-                                <nav class="manager-order-history-pagination" aria-label="Order history pages">
+                                <nav class="manager-order-history-pagination" aria-label="<?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> pages">
                                     <?php if ($currentPage > 1): ?>
-                                        <a class="btn manager-report-button" href="?<?= htmlspecialchars(http_build_query(['q' => $searchTerm, 'page' => $currentPage - 1]), ENT_QUOTES, 'UTF-8') ?>">Previous</a>
+                                        <a class="btn manager-report-button" href="<?= htmlspecialchars($historyPage, ENT_QUOTES, 'UTF-8') ?>?<?= htmlspecialchars(http_build_query(['q' => $searchTerm, 'page' => $currentPage - 1]), ENT_QUOTES, 'UTF-8') ?>">Previous</a>
                                     <?php else: ?>
                                         <span></span>
                                     <?php endif; ?>
                                     <span>Page <?= number_format($currentPage) ?> of <?= number_format($totalPages) ?></span>
                                     <?php if ($currentPage < $totalPages): ?>
-                                        <a class="btn manager-report-button" href="?<?= htmlspecialchars(http_build_query(['q' => $searchTerm, 'page' => $currentPage + 1]), ENT_QUOTES, 'UTF-8') ?>">Next</a>
+                                        <a class="btn manager-report-button" href="<?= htmlspecialchars($historyPage, ENT_QUOTES, 'UTF-8') ?>?<?= htmlspecialchars(http_build_query(['q' => $searchTerm, 'page' => $currentPage + 1]), ENT_QUOTES, 'UTF-8') ?>">Next</a>
                                     <?php else: ?>
                                         <span></span>
                                     <?php endif; ?>
@@ -320,7 +331,7 @@ $lastOrderNumber = min($offset + MANAGER_ORDER_HISTORY_PAGE_SIZE, $orderCount);
                                     <div class="manager-order-receipt-heading">
                                         <h2 class="modal-title fs-5" id="orderReceiptModalTitle">Order Receipt</h2>
                                         <p class="manager-order-receipt-date mb-0" id="orderReceiptDate"></p>
-                                        <form method="post" action="orderHistory.php" id="refundOrderForm">
+                                        <form method="post" action="<?= htmlspecialchars($historyPage, ENT_QUOTES, 'UTF-8') ?>" id="refundOrderForm">
                                             <input type="hidden" name="action" value="refund">
                                             <input type="hidden" name="order_id" id="refundOrderId">
                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">

@@ -182,6 +182,7 @@ try {
                 <a class="nav-link" href="index.php">Sales Reports</a>
                 <a class="nav-link" href="menuItems.php">Menu Items</a>
                 <a class="nav-link" href="orderHistory.php">Order History</a>
+                <a class="nav-link" href="refunds.php">Refunds</a>
             </nav>
             <div class="header-account d-flex align-items-center gap-3">
                 <?php app_render_user_profile(); ?>
