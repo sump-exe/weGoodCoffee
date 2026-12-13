@@ -122,7 +122,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles.css?v=18">
+    <link rel="stylesheet" href="../styles.css?v=20">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <title>Sales Reports | WeGoodCoffee</title>
 </head>
@@ -137,6 +137,7 @@ try {
                 <a class="nav-link" href="summary.php">Summary</a>
                 <a class="nav-link active" href="index.php" aria-current="page">Sales Reports</a>
                 <a class="nav-link" href="menuItems.php">Menu Items</a>
+                <a class="nav-link" href="orderHistory.php">Order History</a>
             </nav>
             <div class="header-account d-flex align-items-center gap-3">
                 <?php app_render_user_profile(); ?>

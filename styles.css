@@ -1037,6 +1037,76 @@ body {
 .manager-summary-table tbody td {
     font-variant-numeric: tabular-nums;
 }
+.manager-order-history-panel {
+    padding: 24px;
+}
+.manager-order-history-search {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.manager-order-history-search .form-control {
+    min-width: 0;
+    min-height: 44px;
+    border-color: #c9b8a9;
+}
+.manager-order-history-search .btn {
+    flex: 0 0 auto;
+    min-width: 92px;
+}
+.manager-order-history-count {
+    margin: 0 0 12px;
+    color: #755f54;
+    font-size: 14px;
+}
+.manager-order-history-table {
+    min-width: 900px;
+    color: #51443d;
+}
+.manager-order-history-table thead th {
+    padding: 12px;
+    background: #3a1f1a;
+    color: #fff;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.manager-order-history-table tbody th,
+.manager-order-history-table tbody td {
+    padding: 12px;
+    border-color: #eadfd6;
+}
+.manager-order-history-table tbody + tbody {
+    border-top: 3px solid #e8d4c3;
+}
+.manager-order-history-no-items,
+.manager-order-history-empty {
+    color: #755f54;
+}
+.manager-order-status {
+    display: inline-flex;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #427a45;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.manager-order-status.is-refunded {
+    background: #755f54;
+}
+.manager-order-history-pagination {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    color: #755f54;
+    text-align: center;
+}
+.manager-order-history-pagination a:last-child {
+    justify-self: end;
+}
 .manager-summary-section {
     margin-bottom: 24px;
 }
